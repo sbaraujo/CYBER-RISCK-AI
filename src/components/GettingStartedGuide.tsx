@@ -18,6 +18,7 @@ import {
   MousePointerClick,
   Network,
   Newspaper,
+  Radar,
   RefreshCw,
   Settings,
   ShieldAlert,
@@ -108,6 +109,14 @@ export const MODULE_GUIDE_ITEMS: ModuleGuideItem[] = [
     plainPurpose: 'Caderno para anotar falhas ou programas desatualizados que precisam ser consertados, indicando o que é mais urgente.',
     whenToUse: 'Para pequenas equipes de TI ou consultores acompanharem correções.',
     icon: Database,
+  },
+  {
+    id: 'intel',
+    group: 'Organizar a Empresa',
+    name: 'Threat Intelligence',
+    plainPurpose: 'Consulta fontes oficiais gratuitas (CISA KEV, NVD e FIRST EPSS) com data de atualização e compara com os equipamentos cadastrados.',
+    whenToUse: 'Para saber se alguma falha recém-divulgada afeta algo que sua empresa usa.',
+    icon: Radar,
   },
   {
     id: 'suppliers',

@@ -121,7 +121,7 @@ export const CopiIndex: React.FC = () => {
     () =>
       result.dimensions.map((d) => ({
         dimension: d.label.replace('Melhoria Contínua', 'Melhoria'),
-        Atual: d.rawScore,
+        Atual: d.effectiveScore,
         Baseline: copiSnapshots[0]
           ? copiSnapshots[0].dimensionScores[d.key]
           : 0,
@@ -144,11 +144,11 @@ export const CopiIndex: React.FC = () => {
       period: 'Atual',
       label: 'Avaliação em Tempo Real',
       COPI: result.overallScore,
-      Conhecimento: result.dimensions[0].rawScore,
-      Governança: result.dimensions[1].rawScore,
-      Riscos: result.dimensions[2].rawScore,
-      Resiliência: result.dimensions[3].rawScore,
-      Melhoria: result.dimensions[4].rawScore,
+      Conhecimento: result.dimensions[0].effectiveScore,
+      Governança: result.dimensions[1].effectiveScore,
+      Riscos: result.dimensions[2].effectiveScore,
+      Resiliência: result.dimensions[3].effectiveScore,
+      Melhoria: result.dimensions[4].effectiveScore,
     });
     return pts;
   }, [copiSnapshots, result]);
@@ -182,11 +182,11 @@ export const CopiIndex: React.FC = () => {
       bandLabel: result.bandLabel,
       weights: result.normalizedWeights,
       dimensionScores: {
-        knowledge: result.dimensions[0].rawScore,
-        governance: result.dimensions[1].rawScore,
-        risks: result.dimensions[2].rawScore,
-        resilience: result.dimensions[3].rawScore,
-        continuousImprovement: result.dimensions[4].rawScore,
+        knowledge: result.dimensions[0].effectiveScore,
+        governance: result.dimensions[1].effectiveScore,
+        risks: result.dimensions[2].effectiveScore,
+        resilience: result.dimensions[3].effectiveScore,
+        continuousImprovement: result.dimensions[4].effectiveScore,
       },
       notes: snapNotes.trim() || undefined,
       recordedBy: user?.email || 'Sandbox User',
@@ -206,7 +206,7 @@ export const CopiIndex: React.FC = () => {
             COPI — Índice de Desempenho Organizacional
           </h1>
           <p className="mt-0.5 text-xs text-slate-400">
-            Cybersecurity Organizational Performance Index · {result.methodologyVersion}
+            Cybersecurity Organizational Performance Index · {result.methodologyVersion} · Cobertura: <strong className="text-cyan-300">{result.coveragePercent}%</strong> · Calculado em {new Date(result.calculatedAt).toLocaleString()}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -442,10 +442,11 @@ export const CopiIndex: React.FC = () => {
                     ))}
                   </td>
                   <td className="px-4 py-3 align-top font-mono text-[11px] text-slate-400 whitespace-nowrap">
-                    {d.dataPoints}
+                    <div>{d.dataPoints}</div>
+                    <div className="text-[10px] text-cyan-400/80">Cobertura: {d.coveragePercent}%</div>
                   </td>
                   <td className="px-4 py-3 align-top text-right font-mono font-bold text-white num">
-                    {d.rawScore.toFixed(1)}
+                    {d.rawScore !== null ? d.rawScore.toFixed(1) : <span className="text-[10px] font-sans font-normal text-amber-300">Não avaliado</span>}
                   </td>
                   <td className="px-4 py-3 align-top text-right font-mono text-cyan-400 num">
                     {d.weightPercent.toFixed(1)}%

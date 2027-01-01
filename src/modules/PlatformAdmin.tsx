@@ -30,6 +30,9 @@ export const PlatformAdmin: React.FC = () => {
   const {
     organization,
     updateOrgSettings,
+    authState,
+    effectiveRole,
+    previewRole,
     userRole,
     setUserRolePreview,
     auditLogs,
@@ -97,12 +100,12 @@ export const PlatformAdmin: React.FC = () => {
               Sincronizar Fila ({syncQueue.length})
             </button>
             <a
-              href="/api/openapi.json"
+              href="/api/v1/openapi.json"
               target="_blank"
               rel="noreferrer"
               className="rounded-lg border border-[#1f3356] px-3 py-1.5 text-xs text-slate-300 hover:text-cyan-300"
             >
-              OpenAPI Spec
+              OpenAPI v1 Spec
             </a>
           </div>
         </div>
@@ -268,7 +271,7 @@ export const PlatformAdmin: React.FC = () => {
           Ativação Modular
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-xs">
-          {(['executive', 'copi', 'academy', 'cases', 'manual', 'risks', 'audit', 'simulator', 'continuity', 'twin', 'vulnerabilities', 'suppliers', 'soc', 'assistant', 'admin'] as ModuleId[]).map((m) => {
+          {(['executive', 'copi', 'academy', 'cases', 'manual', 'risks', 'audit', 'simulator', 'continuity', 'twin', 'vulnerabilities', 'intel', 'suppliers', 'soc', 'assistant', 'admin'] as ModuleId[]).map((m) => {
             const on = organization.enabledModules.includes(m);
             return (
               <button
@@ -309,9 +312,30 @@ export const PlatformAdmin: React.FC = () => {
         </div>
 
         <div className="lg:col-span-7 rounded-xl border border-[#162440] bg-[#0b1324] p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="font-display text-sm font-semibold text-white">Matriz RBAC (12 Papéis)</h3>
-            <span className="font-mono text-[10px] text-cyan-400">Perfil ativo: {userRole}</span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 className="font-display text-sm font-semibold text-white">Matriz RBAC (12 Papéis)</h3>
+              <p className="text-[10px] text-slate-400">
+                A pré-visualização altera apenas a interface local e nunca eleva permissões no servidor ou Firestore.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[10px]">
+              <span className="rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-emerald-300">
+                Estado: {authState}
+              </span>
+              <span className="rounded border border-cyan-500/30 bg-cyan-500/10 px-2 py-0.5 text-cyan-300">
+                Efetivo: {effectiveRole ?? 'nenhum'}
+              </span>
+              {previewRole && (
+                <button
+                  type="button"
+                  onClick={() => setUserRolePreview(null)}
+                  className="rounded border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-amber-200 hover:bg-amber-500/20"
+                >
+                  Prévia UI: {previewRole} ×
+                </button>
+              )}
+            </div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             {ALL_ROLES.map((r) => (

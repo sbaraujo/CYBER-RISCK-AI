@@ -55,11 +55,20 @@ export function classifyRiskLevel(
   return 'LOW';
 }
 
+export function validateMatrixThresholds(input: Partial<MatrixThresholds> = {}): MatrixThresholds {
+  const safeInt = (v: unknown, fb: number) =>
+    typeof v === 'number' && Number.isFinite(v) ? Math.round(v) : fb;
+  const moderateMin = Math.max(2, Math.min(12, safeInt(input.moderateMin, DEFAULT_MATRIX_THRESHOLDS.moderateMin)));
+  const highMin = Math.max(moderateMin + 1, Math.min(20, safeInt(input.highMin, DEFAULT_MATRIX_THRESHOLDS.highMin)));
+  const criticalMin = Math.max(highMin + 1, Math.min(25, safeInt(input.criticalMin, DEFAULT_MATRIX_THRESHOLDS.criticalMin)));
+  return { moderateMin, highMin, criticalMin };
+}
+
 /**
  * Cap. 2 (2.8) & Cap. 12: Quantitative Financial Risk (SLE / ALE / ROI)
  * SLE = AV * EF
  * ALE = SLE * ARO
- * ROI = ((ALE_before - ALE_after) - ControlCost) / ControlCost
+ * ROI = ((ALE_before - ALE_after) - ControlCost) / ControlCost * 100
  */
 export function calculateQuantitativeRisk(params: {
   assetValue: number;
@@ -73,11 +82,15 @@ export function calculateQuantitativeRisk(params: {
   const aro = Math.max(0, Number.isFinite(params.aro) ? params.aro : 0);
   const sle = Number((av * ef).toFixed(2));
   const ale = Number((sle * aro).toFixed(2));
-  const cost = Math.max(0, params.controlCost ?? 0);
-  const aleAfter = params.residualAle !== undefined ? Math.max(0, params.residualAle) : ale;
+  const cost = Math.max(0, Number.isFinite(params.controlCost) ? (params.controlCost as number) : 0);
+  const aleAfter =
+    params.residualAle !== undefined && Number.isFinite(params.residualAle)
+      ? Math.max(0, params.residualAle)
+      : ale;
   const netBenefit = Number((ale - aleAfter - cost).toFixed(2));
-  const roiPercent = cost > 0 ? Number(((netBenefit / cost) * 100).toFixed(1)) : 0;
-  return { sle, ale, netBenefit, roiPercent };
+  const roiAvailable = cost > 0;
+  const roiPercent = roiAvailable ? Number(((netBenefit / cost) * 100).toFixed(1)) : 0;
+  return { sle, ale, netBenefit, roiPercent, roiAvailable };
 }
 
 /**
@@ -265,74 +278,103 @@ export interface CopiCalculationInput {
 export function calculateCopiIndex(input: CopiCalculationInput): CopiIndexResult {
   const clamp100 = (v: number) => Number(Math.max(0, Math.min(100, Number.isFinite(v) ? v : 0)).toFixed(1));
   const weights = normalizeCopiWeights(input.weights);
-  const totalChapters = input.totalChapters ?? 24;
+  const totalChapters = Math.max(1, input.totalChapters ?? 24);
+  const calculatedAt = new Date().toISOString();
 
-  // 1. Conhecimento (Knowledge): 60% chapter completion + 40% average quiz score
-  const chapterPct = totalChapters > 0 ? Math.min(100, (input.completedChapters / totalChapters) * 100) : 0;
-  const quizAvg = input.quizScores.length
-    ? input.quizScores.reduce((a, b) => a + Math.max(0, Math.min(100, b)), 0) / input.quizScores.length
-    : chapterPct > 0
-      ? 70
-      : 0;
-  const knowledgeScore = clamp100(chapterPct * 0.6 + quizAvg * 0.4);
+  // 1. Conhecimento (Knowledge): NEVER presume a quiz score when none exist.
+  const hasChapters = input.completedChapters > 0;
+  const hasQuizzes = input.quizScores.length > 0;
+  const chapterPct = Math.min(100, (Math.max(0, input.completedChapters) / totalChapters) * 100);
+  const quizAvg = hasQuizzes
+    ? input.quizScores.reduce((a, b) => a + Math.max(0, Math.min(100, Number.isFinite(b) ? b : 0)), 0) /
+      input.quizScores.length
+    : null;
+  const knowledgeAssessed = hasChapters || hasQuizzes;
+  const knowledgeRaw = !knowledgeAssessed
+    ? null
+    : hasQuizzes
+      ? clamp100(chapterPct * 0.6 + (quizAvg as number) * 0.4)
+      : clamp100(chapterPct);
+  const knowledgeCoverage = Math.round(((hasChapters ? 50 : 0) + (hasQuizzes ? 50 : 0)));
 
-  // 2. Governança (Governance): 55% audit compliance (compliant=1, partial=0.5, skip N/A) + 45% maturity avg (1-5 -> 0-100)
-  const applicableAudits = input.auditStatuses.filter((s) => s !== 'not_applicable');
+  // 2. Governança (Governance): skip not_applicable AND not_assessed when calculating compliance
+  const applicableAudits = input.auditStatuses.filter(
+    (s) => s !== 'not_applicable' && s !== 'not_assessed',
+  );
   const auditCredit = applicableAudits.reduce((sum, s) => {
     if (s === 'compliant') return sum + 1;
     if (s === 'partially_compliant') return sum + 0.5;
     return sum;
   }, 0);
-  const auditPct = applicableAudits.length ? (auditCredit / applicableAudits.length) * 100 : 0;
-  const matAvg = input.maturityLevels.length
-    ? input.maturityLevels.reduce((a, b) => a + Math.max(0, Math.min(5, b)), 0) / input.maturityLevels.length
+  const hasAudits = applicableAudits.length > 0;
+  const hasMaturity = input.maturityLevels.length > 0;
+  const auditPct = hasAudits ? (auditCredit / applicableAudits.length) * 100 : 0;
+  const matAvg = hasMaturity
+    ? input.maturityLevels.reduce((a, b) => a + Math.max(0, Math.min(5, Number.isFinite(b) ? b : 0)), 0) /
+      input.maturityLevels.length
     : 0;
   const matPct = (matAvg / 5) * 100;
-  const governanceScore = clamp100(
-    applicableAudits.length && input.maturityLevels.length
-      ? auditPct * 0.55 + matPct * 0.45
-      : applicableAudits.length
-        ? auditPct
-        : matPct,
-  );
+  const govAssessed = hasAudits || hasMaturity;
+  const governanceRaw = !govAssessed
+    ? null
+    : clamp100(
+        hasAudits && hasMaturity
+          ? auditPct * 0.55 + matPct * 0.45
+          : hasAudits
+            ? auditPct
+            : matPct,
+      );
+  const govCoverage = Math.round((hasAudits ? 50 : 0) + (hasMaturity ? 50 : 0));
 
-  // 3. Riscos (Risk Exposure & Residual Control):
-  // Combines inherent→residual risk reduction % (50%) + share of non-CRITICAL residual risks (30%) + treated/closed ratio (20%)
-  let risksScore = 0;
-  if (input.risks.length > 0) {
+  // 3. Riscos (Risk Exposure & Residual Control)
+  const hasRisks = input.risks.length > 0;
+  let risksRaw: number | null = null;
+  if (hasRisks) {
     const sumInherent = input.risks.reduce((s, r) => s + Math.max(1, r.inherentScore), 0);
     const sumResidual = input.risks.reduce((s, r) => s + Math.max(0, r.residualScore), 0);
     const reductionPct = Math.max(0, Math.min(100, ((sumInherent - sumResidual) / sumInherent) * 100));
-    // Normalize reduction so a 50% reduction yields strong score
     const scaledReduction = Math.min(100, reductionPct * 1.45);
     const nonCriticalPct =
       (input.risks.filter((r) => r.residualLevel !== 'CRITICAL').length / input.risks.length) * 100;
     const managedPct =
       (input.risks.filter((r) => r.status !== 'open').length / input.risks.length) * 100;
-    risksScore = clamp100(scaledReduction * 0.5 + nonCriticalPct * 0.3 + managedPct * 0.2);
+    risksRaw = clamp100(scaledReduction * 0.5 + nonCriticalPct * 0.3 + managedPct * 0.2);
   }
+  const risksCoverage = hasRisks ? 100 : 0;
 
-  // 4. Resiliência (Resilience): 35% active continuity plans + 25% BIA coverage + 40% tabletop simulation avg/coverage
-  const planScore = Math.min(100, input.activeContinuityPlans * 45);
-  const biaScore = Math.min(100, input.biaCount * 30);
-  const simAvg = input.simulationScores.length
-    ? input.simulationScores.reduce((a, b) => a + Math.max(0, Math.min(100, b)), 0) / input.simulationScores.length
+  // 4. Resiliência (Resilience): rewards verified simulation scores + plans/BIA coverage without inflating count alone
+  const hasPlans = input.activeContinuityPlans > 0;
+  const hasBia = input.biaCount > 0;
+  const hasSims = input.simulationScores.length > 0;
+  const resAssessed = hasPlans || hasBia || hasSims;
+  const planScore = Math.min(100, input.activeContinuityPlans * 35);
+  const biaScore = Math.min(100, input.biaCount * 25);
+  const simAvg = hasSims
+    ? input.simulationScores.reduce((a, b) => a + Math.max(0, Math.min(100, Number.isFinite(b) ? b : 0)), 0) /
+      input.simulationScores.length
     : 0;
-  const resilienceScore = clamp100(planScore * 0.35 + biaScore * 0.25 + simAvg * 0.4);
+  const resilienceRaw = !resAssessed
+    ? null
+    : clamp100(planScore * 0.35 + biaScore * 0.25 + simAvg * 0.4);
+  const resCoverage = Math.round((hasPlans ? 35 : 0) + (hasBia ? 25 : 0) + (hasSims ? 40 : 0));
 
-  // 5. Melhoria Contínua (Continuous Improvement): 55% findings resolved/verified/submitted + 45% KRIs within target
-  const resolvedFindings = input.findingStatuses.filter((s) => s === 'verified' || s === 'submitted').length;
-  const findingsPct = input.findingStatuses.length
-    ? (resolvedFindings / input.findingStatuses.length) * 100
-    : 0;
-  const kriPct = input.totalKris > 0 ? (input.krisOnTarget / input.totalKris) * 100 : 0;
-  const continuousImprovementScore = clamp100(
-    input.findingStatuses.length && input.totalKris > 0
-      ? findingsPct * 0.55 + kriPct * 0.45
-      : input.findingStatuses.length
-        ? findingsPct
-        : kriPct,
-  );
+  // 5. Melhoria Contínua (Continuous Improvement)
+  const hasFindings = input.findingStatuses.length > 0;
+  const hasKris = input.totalKris > 0;
+  const ciAssessed = hasFindings || hasKris;
+  const resolvedFindings = input.findingStatuses.filter((s) => s === 'verified').length;
+  const findingsPct = hasFindings ? (resolvedFindings / input.findingStatuses.length) * 100 : 0;
+  const kriPct = hasKris ? (input.krisOnTarget / input.totalKris) * 100 : 0;
+  const ciRaw = !ciAssessed
+    ? null
+    : clamp100(
+        hasFindings && hasKris
+          ? findingsPct * 0.55 + kriPct * 0.45
+          : hasFindings
+            ? findingsPct
+            : kriPct,
+      );
+  const ciCoverage = Math.round((hasFindings ? 50 : 0) + (hasKris ? 50 : 0));
 
   const contribute = (score: number, weight: number) => Number(((score * weight) / 100).toFixed(2));
 
@@ -340,79 +382,101 @@ export function calculateCopiIndex(input: CopiCalculationInput): CopiIndexResult
     {
       key: 'knowledge',
       label: 'Conhecimento',
-      description: 'Capacitação técnica dos colaboradores nos 24 capítulos e aproveitamento em avaliações.',
-      rawScore: knowledgeScore,
+      description: 'Capacitação técnica nos 24 capítulos e aproveitamento comprovado em avaliações.',
+      rawScore: knowledgeRaw,
+      effectiveScore: knowledgeRaw ?? 0,
       weightPercent: weights.knowledge,
-      weightedContribution: contribute(knowledgeScore, weights.knowledge),
+      weightedContribution: contribute(knowledgeRaw ?? 0, weights.knowledge),
+      coveragePercent: knowledgeCoverage,
+      assessed: knowledgeAssessed,
       criteria: [
         '60%: Proporção de capítulos concluídos na Academia Cyber (base: 24 capítulos).',
-        '40%: Média das notas registradas nos quizzes e avaliações.',
+        '40%: Média real das notas registradas em quizzes (nenhuma nota é presumida quando ausente).',
       ],
       dataPoints: `${input.completedChapters}/${totalChapters} capítulos · ${input.quizScores.length} avaliação(ões)`,
     },
     {
       key: 'governance',
       label: 'Governança',
-      description: 'Conformidade documental, responsabilidades definidas, controles e maturidade organizacional.',
-      rawScore: governanceScore,
+      description: 'Conformidade documental, responsabilidades definidas, controles avaliados e maturidade.',
+      rawScore: governanceRaw,
+      effectiveScore: governanceRaw ?? 0,
       weightPercent: weights.governance,
-      weightedContribution: contribute(governanceScore, weights.governance),
+      weightedContribution: contribute(governanceRaw ?? 0, weights.governance),
+      coveragePercent: govCoverage,
+      assessed: govAssessed,
       criteria: [
-        '55%: Índice de conformidade nos checklists aplicáveis (conforme=1,0 · parcial=0,5).',
+        '55%: Conformidade nos requisitos avaliados (exclui N/A e não avaliados).',
         '45%: Média da avaliação de maturidade (escala 1–5 normalizada para 0–100).',
       ],
-      dataPoints: `${applicableAudits.length} requisito(s) · ${input.maturityLevels.length} domínio(s) maturidade`,
+      dataPoints: `${applicableAudits.length} requisito(s) avaliado(s) · ${input.maturityLevels.length} domínio(s)`,
     },
     {
       key: 'risks',
       label: 'Riscos',
       description: 'Exposição residual, eficácia dos controles mitigadores e tratamento formal dos riscos.',
-      rawScore: risksScore,
+      rawScore: risksRaw,
+      effectiveScore: risksRaw ?? 0,
       weightPercent: weights.risks,
-      weightedContribution: contribute(risksScore, weights.risks),
+      weightedContribution: contribute(risksRaw ?? 0, weights.risks),
+      coveragePercent: risksCoverage,
+      assessed: hasRisks,
       criteria: [
         '50%: Redução percentual agregada entre escore inerente e residual.',
         '30%: Proporção de riscos sem nível residual crítico.',
-        '20%: Proporção de riscos fora do estado "aberto" (em tratamento/aprovados/encerrados).',
+        '20%: Proporção de riscos fora do estado "aberto".',
       ],
       dataPoints: `${input.risks.length} risco(s) avaliado(s)`,
     },
     {
       key: 'resilience',
       label: 'Resiliência',
-      description: 'Capacidade de resposta a incidentes, exercícios gerenciais, BIA e continuidade operacional.',
-      rawScore: resilienceScore,
+      description: 'Capacidade de resposta a incidentes, exercícios gerenciais, BIA e continuidade.',
+      rawScore: resilienceRaw,
+      effectiveScore: resilienceRaw ?? 0,
       weightPercent: weights.resilience,
-      weightedContribution: contribute(resilienceScore, weights.resilience),
+      weightedContribution: contribute(resilienceRaw ?? 0, weights.resilience),
+      coveragePercent: resCoverage,
+      assessed: resAssessed,
       criteria: [
         '35%: Planos de continuidade (BCP/DRP/IRP) ativos.',
         '25%: Processos críticos mapeados em Análise de Impacto (BIA).',
-        '40%: Desempenho médio nos simuladores tabletop de incidentes.',
+        '40%: Desempenho médio real nos simuladores de incidentes.',
       ],
       dataPoints: `${input.activeContinuityPlans} plano(s) · ${input.biaCount} BIA · ${input.simulationScores.length} simulação(ões)`,
     },
     {
       key: 'continuousImprovement',
       label: 'Melhoria Contínua',
-      description: 'Fechamento de achados de auditoria, ações corretivas verificadas e saúde dos KRIs.',
-      rawScore: continuousImprovementScore,
+      description: 'Fechamento verificado de achados de auditoria e saúde dos KRIs.',
+      rawScore: ciRaw,
+      effectiveScore: ciRaw ?? 0,
       weightPercent: weights.continuousImprovement,
-      weightedContribution: contribute(continuousImprovementScore, weights.continuousImprovement),
+      weightedContribution: contribute(ciRaw ?? 0, weights.continuousImprovement),
+      coveragePercent: ciCoverage,
+      assessed: ciAssessed,
       criteria: [
-        '55%: Achados de auditoria com evidência submetida ou verificada.',
+        '55%: Achados de auditoria com correção efetivamente VERIFICADA (exclui apenas submetidos).',
         '45%: Indicadores KPI/KRI/KCI dentro da faixa operacional esperada.',
       ],
-      dataPoints: `${resolvedFindings}/${input.findingStatuses.length} achado(s) · ${input.krisOnTarget}/${input.totalKris} KRI(s) no alvo`,
+      dataPoints: `${resolvedFindings}/${input.findingStatuses.length} verificado(s) · ${input.krisOnTarget}/${input.totalKris} KRI(s) no alvo`,
     },
   ];
 
   const overallScore = Number(
     Math.min(100, dimensions.reduce((sum, d) => sum + d.weightedContribution, 0)).toFixed(1),
   );
+  const coveragePercent = Math.round(
+    dimensions.reduce((sum, d) => sum + d.coveragePercent, 0) / dimensions.length,
+  );
+  const unassessedDimensions = dimensions.filter((d) => !d.assessed).map((d) => d.key);
 
   let bandLabel = 'Inicial / Exposto';
   let bandColor: 'red' | 'amber' | 'cyan' | 'emerald' = 'red';
-  if (overallScore >= 80) {
+  if (coveragePercent < 40) {
+    bandLabel = 'Cobertura Insuficiente';
+    bandColor = 'amber';
+  } else if (overallScore >= 80) {
     bandLabel = 'Otimizado / Alta Prontidão';
     bandColor = 'emerald';
   } else if (overallScore >= 60) {
@@ -425,16 +489,19 @@ export function calculateCopiIndex(input: CopiCalculationInput): CopiIndexResult
 
   return {
     overallScore,
+    coveragePercent,
+    unassessedDimensions,
+    calculatedAt,
     bandLabel,
     bandColor,
     normalizedWeights: weights,
     dimensions,
-    methodologyVersion: 'COPI v1.0 (Metodologia Proprietária Transparente)',
+    methodologyVersion: 'COPI v2.0 (Metodologia Proprietária — Sem Pontuações Presumidas)',
     limitations: [
       'Índice proprietário de acompanhamento longitudinal — NÃO constitui certificação oficial ISO, NIST, ANPD ou CNCS.',
-      'Os escores dependem diretamente da completude e veracidade dos registros cadastrados pela organização ou consultoria.',
-      'Resultados em modo demonstração refletem exclusivamente os dados do estudo de caso didático do livro (2026).',
-      'Alterações nos pesos modificam o índice composto; comparações temporais devem registrar os pesos utilizados em cada snapshot.',
+      'Nenhuma nota é presumida quando faltam avaliações ou evidências; dimensões sem dados aparecem como "Não avaliado" e reduzem o índice de cobertura.',
+      'Achados de auditoria contam como concluídos apenas quando estão no estado "verified" (verificado).',
+      'Resultados em modo demonstração refletem exclusivamente o estudo de caso didático.',
     ],
   };
 }

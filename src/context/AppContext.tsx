@@ -14,9 +14,10 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
-import { auth, db, handleFirestoreError, logOut, OperationType, signInWithGoogle } from '../lib/firebase';
+import { auth, authFetch, db, handleFirestoreError, logOut, OperationType, signInWithGoogle } from '../lib/firebase';
 import { buildDemoSeedData } from '../data/demoData';
 import { DEFAULT_COPI_WEIGHTS, DEFAULT_MATRIX_THRESHOLDS, normalizeCopiWeights } from '../lib/riskMath';
+import { isValidRole, type AuthState } from '../lib/rbac';
 import {
   enqueueSyncItem,
   getCachedSnapshot,
@@ -64,6 +65,7 @@ const ALL_MODULES: ModuleId[] = [
   'continuity',
   'twin',
   'vulnerabilities',
+  'intel',
   'suppliers',
   'soc',
   'assistant',
@@ -154,6 +156,7 @@ function buildDemoCopiSnapshots(orgId: string): CopiSnapshot[] {
 export interface AppContextValue {
   user: User | null;
   authReady: boolean;
+  authState: AuthState;
   isSandbox: boolean;
   enterSandbox: (targetModule?: ModuleId) => void;
   exitSandbox: () => void;
@@ -163,11 +166,15 @@ export interface AppContextValue {
   setLocale: (loc: Locale) => void;
   theme: 'dark' | 'light';
   toggleTheme: () => void;
+  experienceMode: 'basic' | 'expert';
+  toggleExperienceMode: () => void;
   activeModule: ModuleId;
   setActiveModule: (mod: ModuleId) => void;
   organization: Organization;
+  effectiveRole: Role | null;
+  previewRole: Role | null;
   userRole: Role;
-  setUserRolePreview: (r: Role) => void;
+  setUserRolePreview: (r: Role | null) => void;
   matrixThresholds: { moderateMin: number; highMin: number; criticalMin: number };
   updateMatrixThresholds: (t: { moderateMin: number; highMin: number; criticalMin: number }) => Promise<void>;
   updateOrgSettings: (patch: Partial<Organization>) => Promise<void>;
@@ -234,12 +241,16 @@ const makeDefaultDemoOrg = (ownerId = 'sandbox-user'): Organization => ({
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [authState, setAuthState] = useState<AuthState>('LOADING');
   const [isSandbox, setIsSandbox] = useState(false);
   const [locale, setLocaleState] = useState<Locale>('pt-BR');
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [experienceMode, setExperienceMode] = useState<'basic' | 'expert'>('basic');
   const [activeModule, setActiveModule] = useState<ModuleId>('executive');
   const [organization, setOrganization] = useState<Organization>(makeDefaultDemoOrg());
-  const [userRole, setUserRole] = useState<Role>('org_admin');
+  // Zero implicit privilege: effectiveRole comes strictly from trusted membership doc; previewRole is UI-only
+  const [effectiveRole, setEffectiveRole] = useState<Role | null>(null);
+  const [previewRole, setPreviewRole] = useState<Role | null>(null);
   const [dataLoading, setDataLoading] = useState(false);
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -317,6 +328,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (savedLoc === 'pt-BR' || savedLoc === 'pt-PT' || savedLoc === 'en') {
       setLocaleState(savedLoc);
     }
+    const savedExp = localStorage.getItem('sygma_exp_mode');
+    if (savedExp === 'basic' || savedExp === 'expert') {
+      setExperienceMode(savedExp);
+    }
     listSyncQueue().then(setSyncQueue).catch(() => {});
   }, []);
 
@@ -327,6 +342,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const toggleTheme = () => {
     applyTheme(theme === 'dark' ? 'light' : 'dark');
+  };
+
+  const toggleExperienceMode = () => {
+    setExperienceMode((prev) => {
+      const next = prev === 'basic' ? 'expert' : 'basic';
+      try {
+        localStorage.setItem('sygma_exp_mode', next);
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
   };
 
   const loadOrgCollections = useCallback(async (orgId: string) => {
@@ -497,23 +524,44 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           });
           await batch.commit();
           setOrganization({ ...newOrg });
-          setUserRole('org_admin');
+          setEffectiveRole('org_admin');
+          setPreviewRole(null);
+          setAuthState('AUTHENTICATED');
+          await loadOrgCollections(orgId);
         } else {
           const orgData = orgSnap.data() as Organization;
           const legacyModules = Array.isArray(orgData.enabledModules) ? orgData.enabledModules : ALL_MODULES;
-          // Preserve backward compatibility for organizations created before COPI, Manual and Casos Reais existed
+          // Preserve backward compatibility for organizations created before COPI, Manual, Casos Reais and Threat Intel existed
           const withCopi = legacyModules.includes('copi') ? legacyModules : ['executive', 'copi', ...legacyModules.filter((m) => m !== 'executive')];
           const withManual = withCopi.includes('manual') ? withCopi : [...withCopi, 'manual'];
-          const mergedModules = (withManual.includes('cases') ? withManual : [...withManual, 'cases']) as ModuleId[];
+          const withCases = withManual.includes('cases') ? withManual : [...withManual, 'cases'];
+          const mergedModules = (withCases.includes('intel') ? withCases : [...withCases, 'intel']) as ModuleId[];
           setOrganization({ ...orgData, orgId, enabledModules: mergedModules });
           const memSnap = await getDoc(doc(db, 'organizations', orgId, 'members', uid));
           if (memSnap.exists()) {
-            setUserRole((memSnap.data().role as Role) || 'org_admin');
+            const memData = memSnap.data();
+            if (memData.status === 'active' && isValidRole(memData.role)) {
+              setEffectiveRole(memData.role);
+              setPreviewRole(null);
+              setAuthState('AUTHENTICATED');
+              await loadOrgCollections(orgId);
+            } else {
+              setEffectiveRole(null);
+              setPreviewRole(null);
+              setAuthState('ACCESS_DENIED');
+              setErrorBanner('Acesso negado: sua associação à organização não está ativa ou não possui papel válido.');
+            }
+          } else {
+            setEffectiveRole(null);
+            setPreviewRole(null);
+            setAuthState('ACCESS_DENIED');
+            setErrorBanner('Acesso negado: nenhum registro de associação encontrado para esta organização.');
           }
         }
-        await loadOrgCollections(orgId);
       } catch (err) {
         console.error('Auth/org bootstrap error:', err);
+        setEffectiveRole(null);
+        setAuthState('ACCESS_DENIED');
         setErrorBanner('Erro ao carregar organização na nuvem. Verifique sua conexão e permissões.');
       }
     },
@@ -526,7 +574,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setAuthReady(true);
       if (u) {
         setIsSandbox(false);
+        setAuthState('LOADING');
         await ensureUserAndOrg(u);
+      } else {
+        setEffectiveRole(null);
+        setPreviewRole(null);
+        setAuthState('UNAUTHENTICATED');
       }
     });
     return unsub;
@@ -534,6 +587,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const enterSandbox = (targetModule?: ModuleId) => {
     setIsSandbox(true);
+    setEffectiveRole(null);
+    setPreviewRole('student');
     loadSandboxSeed();
     if (targetModule) {
       setActiveModule(targetModule);
@@ -542,6 +597,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const exitSandbox = () => {
     setIsSandbox(false);
+    setPreviewRole(null);
   };
 
   const signIn = async () => {
@@ -557,6 +613,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const signOutUser = async () => {
     await logOut();
     setIsSandbox(false);
+    setEffectiveRole(null);
+    setPreviewRole(null);
+    setAuthState('UNAUTHENTICATED');
     setAssets([]);
     setRisks([]);
   };
@@ -619,6 +678,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         } catch {
           // Non-blocking audit log write failure
         }
+        if (navigator.onLine) {
+          authFetch('/api/v1/audit/log', {
+            method: 'POST',
+            body: JSON.stringify({
+              orgId: organization.orgId,
+              action: entry.action,
+              target: entry.target,
+            }),
+          }).catch(() => {});
+        }
       }
     },
     [isSandbox, organization.orgId, user],
@@ -646,6 +715,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           payload: rawRec,
           baseUpdatedAt: toIsoTimestamp(rawRec.updatedAt),
           localLabel: String(labelCandidate),
+          userId: user.uid,
         });
         setSyncQueue((prev) => [...prev, queued]);
         notify('Offline: salvo na fila de sincronização com verificação de conflitos.');
@@ -688,6 +758,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updateLocalCollection(colName, id, null);
       if (!user || isSandbox) {
         notify('Removido localmente.');
+        return;
+      }
+      if (!navigator.onLine) {
+        const queued = await enqueueSyncItem({
+          orgId: organization.orgId,
+          collection: colName,
+          docId: id,
+          operation: 'delete',
+          payload: { id },
+          localLabel: `Exclusão: ${colName}/${id}`,
+          userId: user.uid,
+        });
+        setSyncQueue((prev) => [...prev, queued]);
+        notify('Offline: exclusão enfileirada para sincronização.');
         return;
       }
       const pathStr = `organizations/${organization.orgId}/${colName}/${id}`;
@@ -971,6 +1055,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             continue;
           }
         }
+        if (item.operation === 'delete') {
+          if (existingSnap.exists()) {
+            await deleteDoc(ref);
+          }
+          await removeSyncItem(item.id);
+          syncedCount += 1;
+          continue;
+        }
         const cleanPayload = stripDocId(item.payload as Record<string, unknown>);
         if (existingSnap.exists()) {
           const prev = existingSnap.data();
@@ -1072,12 +1164,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const docId = sampleRisk?.id || 'rsk-demo-conflict';
     const baseTime = new Date(Date.now() - 3600 * 1000).toISOString();
     const serverTime = new Date().toISOString();
+    const conflictId = `conflict-${crypto.randomUUID().slice(0, 8)}`;
+    const nowMs = Date.now();
     const conflictItem: OfflineSyncItem = {
-      id: `conflict-${crypto.randomUUID().slice(0, 8)}`,
+      id: conflictId,
+      operationId: conflictId,
       orgId: organization.orgId,
+      tenantId: organization.orgId,
       collection: 'risks',
       docId,
+      entityId: docId,
       operation: 'update',
+      operationType: 'UPDATE',
       localLabel: sampleRisk ? `${sampleRisk.code} — ${sampleRisk.title}` : 'RSK-001 — Ransomware ERP/HIS',
       payload: {
         ...(sampleRisk || { id: docId, code: 'RSK-001', title: 'Ransomware ERP/HIS' }),
@@ -1093,9 +1191,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         status: 'pending_approval',
         justification: 'Revisão paralela na nuvem: auditor manteve severidade ALTA aguardando teste de restore.',
       },
-      createdAt: Date.now(),
+      createdAt: nowMs,
+      timestamp: new Date(nowMs).toISOString(),
+      userId: user?.uid || 'sandbox-user',
+      baseVersion: baseTime,
       retries: 0,
+      retryCount: 0,
       status: 'conflict',
+      synchronizationStatus: 'conflict',
       baseUpdatedAt: baseTime,
       serverUpdatedAt: serverTime,
       conflictReason:
@@ -1107,11 +1210,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     notify('Conflito de demonstração adicionado à fila para revisão.');
   };
 
+  // UI-only role display: never elevates backend/Firestore privileges
+  const resolvedUiRole: Role = previewRole ?? effectiveRole ?? (isSandbox ? 'student' : 'readonly');
+
   return (
     <AppContext.Provider
       value={{
         user,
         authReady,
+        authState,
         isSandbox,
         enterSandbox,
         exitSandbox,
@@ -1121,11 +1228,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setLocale,
         theme,
         toggleTheme,
+        experienceMode,
+        toggleExperienceMode,
         activeModule,
         setActiveModule,
         organization,
-        userRole,
-        setUserRolePreview: setUserRole,
+        effectiveRole,
+        previewRole,
+        userRole: resolvedUiRole,
+        setUserRolePreview: setPreviewRole,
         matrixThresholds: {
           moderateMin: organization.matrixThresholdModerate || 5,
           highMin: organization.matrixThresholdHigh || 10,

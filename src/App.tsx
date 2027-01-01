@@ -14,6 +14,7 @@ import { IncidentSimulator } from './modules/IncidentSimulator';
 import { ContinuityDRP } from './modules/ContinuityDRP';
 import { DigitalTwin } from './modules/DigitalTwin';
 import { Vulnerabilities } from './modules/Vulnerabilities';
+import { ThreatIntel } from './modules/ThreatIntel';
 import { ThirdPartyRisk } from './modules/ThirdPartyRisk';
 import { SOCOperations } from './modules/SOCOperations';
 import { AIAssistantRAG } from './modules/AIAssistantRAG';
@@ -58,6 +59,7 @@ const WorkspaceRouter: React.FC = () => {
       case 'continuity': return <ContinuityDRP />;
       case 'twin': return <DigitalTwin />;
       case 'vulnerabilities': return <Vulnerabilities />;
+      case 'intel': return <ThreatIntel />;
       case 'suppliers': return <ThirdPartyRisk />;
       case 'soc': return <SOCOperations />;
       case 'assistant': return <AIAssistantRAG />;

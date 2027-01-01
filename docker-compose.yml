@@ -1,8 +1,55 @@
 services:
   sygma-cyberrisk-ai:
     build: .
+    container_name: sygma-cyberrisk-ai
     ports:
       - "3000:3000"
     env_file:
       - .env
+    networks:
+      - sygma_internal
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/v1/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+
+  # Optional on-premises relational database profile (activate with: docker compose --profile onprem up -d)
+  postgres:
+    image: postgres:16-alpine
+    container_name: sygma-postgres
+    profiles: ["onprem"]
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sygma_cyberrisk}
+      POSTGRES_USER: ${POSTGRES_USER:-sygma_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME_STRONG_SECRET}
+    volumes:
+      - sygma_pg_data:/var/lib/postgresql/data
+      - sygma_pg_backups:/backups
+      - ./docs/migrations:/docker-entrypoint-initdb.d:ro
+    networks:
+      - sygma_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sygma_app} -d ${POSTGRES_DB:-sygma_cyberrisk}"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  sygma_pg_data:
+  sygma_pg_backups:
+
+networks:
+  sygma_internal:
+    driver: bridge

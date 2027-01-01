@@ -12,6 +12,7 @@ export type ModuleId =
   | 'continuity'
   | 'twin'
   | 'vulnerabilities'
+  | 'intel'
   | 'suppliers'
   | 'soc'
   | 'assistant'
@@ -88,15 +89,21 @@ export interface CopiDimensionScore {
   key: CopiDimensionKey;
   label: string;
   description: string;
-  rawScore: number; // 0-100
+  rawScore: number | null; // null when unassessed / insufficient data
+  effectiveScore: number; // 0-100 used in weighted sum when assessed
   weightPercent: number; // normalized sum = 100
   weightedContribution: number;
+  coveragePercent: number; // 0-100% of required evidence/data present
+  assessed: boolean;
   criteria: string[];
   dataPoints: string;
 }
 
 export interface CopiIndexResult {
   overallScore: number; // 0-100
+  coveragePercent: number; // 0-100% overall data coverage
+  unassessedDimensions: CopiDimensionKey[];
+  calculatedAt: string;
   bandLabel: string;
   bandColor: 'red' | 'amber' | 'cyan' | 'emerald';
   normalizedWeights: CopiWeights;
@@ -443,16 +450,33 @@ export interface CertificateRecord {
   verificationCode: string;
 }
 
+export type SyncStatus =
+  | 'pending'
+  | 'syncing'
+  | 'synced'
+  | 'conflict'
+  | 'failed'
+  | 'action_required';
+
 export interface OfflineSyncItem {
   id: string;
+  operationId: string;
   orgId: string;
+  tenantId: string;
   collection: string;
   docId: string;
+  entityId: string;
   operation: 'create' | 'update' | 'delete';
+  operationType: 'CREATE' | 'UPDATE' | 'DELETE';
   payload: Record<string, unknown>;
   createdAt: number;
+  timestamp: string;
+  userId?: string;
+  baseVersion?: string;
   retries: number;
-  status: 'pending' | 'syncing' | 'conflict' | 'failed';
+  retryCount: number;
+  status: SyncStatus;
+  synchronizationStatus: SyncStatus;
   error?: string;
   /** Last known server ISO timestamp at enqueue time (for conflict detection instead of silent last-write-wins). */
   baseUpdatedAt?: string;

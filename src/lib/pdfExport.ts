@@ -13,6 +13,7 @@ import type {
   Supplier,
 } from '../types/domain';
 import { formatCurrency } from './riskMath';
+import { neutralizeCsvCell } from './security';
 import {
   CITIZEN_LESSONS,
   EMERGENCY_GUIDES,
@@ -261,10 +262,10 @@ export function exportCopiReportPdf(
     head: [['Dimensão', 'Nota (0–100)', 'Peso (%)', 'Contribuição', 'Base Verificada']],
     body: result.dimensions.map((d) => [
       d.label,
-      d.rawScore.toFixed(1),
+      d.rawScore !== null ? d.rawScore.toFixed(1) : 'Não avaliado',
       `${d.weightPercent.toFixed(1)}%`,
       d.weightedContribution.toFixed(2),
-      d.dataPoints,
+      `${d.dataPoints} (${d.coveragePercent}%)`,
     ]),
     styles: { fontSize: 8 },
     headStyles: { fillColor: [15, 26, 46] },
@@ -710,9 +711,9 @@ export function exportStudentProgressPdf(
 
 export function exportCsv(filename: string, headers: string[], rows: (string | number | boolean)[][]) {
   const escape = (val: string | number | boolean) => {
-    const str = String(val ?? '');
-    if (/[",\n]/.test(str)) return `"${str.replace(/"/g, '""')}"`;
-    return str;
+    const safe = neutralizeCsvCell(val);
+    if (/[",\n\r]/.test(safe)) return `"${safe.replace(/"/g, '""')}"`;
+    return safe;
   };
   const csv = [headers.map(escape).join(','), ...rows.map((r) => r.map(escape).join(','))].join('\n');
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });

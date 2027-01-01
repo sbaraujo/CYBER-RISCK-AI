@@ -10,12 +10,14 @@ import {
   Flame,
   Gauge,
   GraduationCap,
+  Home,
   LayoutDashboard,
   LogOut,
   Menu,
   Moon,
   Network,
   Newspaper,
+  Radar,
   RefreshCw,
   Settings,
   ShieldAlert,
@@ -58,6 +60,7 @@ const NAV_GROUPS: NavGroup[] = [
       { id: 'risks', icon: ShieldAlert },
       { id: 'audit', icon: ClipboardCheck },
       { id: 'vulnerabilities', icon: Database },
+      { id: 'intel', icon: Radar },
       { id: 'suppliers', icon: Building2 },
     ],
   },
@@ -92,6 +95,8 @@ export const AppShell: React.FC<{
     setLocale,
     theme,
     toggleTheme,
+    experienceMode,
+    toggleExperienceMode,
     activeModule,
     setActiveModule,
     organization,
@@ -297,6 +302,30 @@ export const AppShell: React.FC<{
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                if (onOpenOpeningScreen) onOpenOpeningScreen();
+                else exitSandbox();
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-blue-500/40 bg-blue-600/20 px-2.5 py-1 text-[11px] font-semibold text-cyan-200 hover:bg-blue-600/35 hover:text-white whitespace-nowrap"
+              title="Voltar sempre para a tela inicial"
+            >
+              <Home className="h-3.5 w-3.5 text-cyan-300" />
+              <span>Início</span>
+            </button>
+            <button
+              type="button"
+              onClick={toggleExperienceMode}
+              className={`hidden md:inline-flex items-center gap-1 rounded-lg border px-2 py-1 text-[11px] font-medium whitespace-nowrap ${
+                experienceMode === 'expert'
+                  ? 'border-purple-500/40 bg-purple-500/15 text-purple-200'
+                  : 'border-[#1f3356] bg-[#0c162b] text-slate-300 hover:text-white'
+              }`}
+              title="Alternar entre interface simplificada (Básico) e técnica (Especialista)"
+            >
+              {experienceMode === 'expert' ? 'Especialista' : 'Básico'}
+            </button>
             {syncQueue.length > 0 && (
               <button
                 type="button"
