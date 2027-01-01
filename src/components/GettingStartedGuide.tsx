@@ -162,9 +162,10 @@ export const MODULE_GUIDE_ITEMS: ModuleGuideItem[] = [
 interface GettingStartedModalProps {
   open: boolean;
   onClose: (dontShowAgain?: boolean) => void;
+  onNavigateModule?: (id: ModuleId) => void;
 }
 
-export const GettingStartedModal: React.FC<GettingStartedModalProps> = ({ open, onClose }) => {
+export const GettingStartedModal: React.FC<GettingStartedModalProps> = ({ open, onClose, onNavigateModule }) => {
   const { setActiveModule } = useApp();
   const [step, setStep] = useState(0);
 
@@ -173,7 +174,11 @@ export const GettingStartedModal: React.FC<GettingStartedModalProps> = ({ open, 
   const totalSteps = 5;
 
   const goToModule = (id: ModuleId) => {
-    setActiveModule(id);
+    if (onNavigateModule) {
+      onNavigateModule(id);
+    } else {
+      setActiveModule(id);
+    }
     onClose(true);
   };
 
@@ -375,7 +380,7 @@ export const GettingStartedModal: React.FC<GettingStartedModalProps> = ({ open, 
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-600 font-mono text-xs font-bold text-white">1</span>
                   <div>
                     <div className="font-semibold text-white">Abra a “Academia Cyber” (Curso Prático)</div>
-                    <p className="mt-0.5 text-slate-300">Na tela de abertura do curso você pode clicar nos ícones da própria imagem ou entrar nos 24 capítulos. Leia o texto básico primeiro — <strong>todas as respostas das perguntas estão explicadas dentro do texto de cada aula!</strong></p>
+                    <p className="mt-0.5 text-slate-300">Na tela de abertura do aplicativo você pode clicar nos ícones da própria imagem ou entrar nos 24 capítulos. Leia o texto básico primeiro — <strong>todas as respostas das perguntas estão explicadas dentro do texto de cada aula!</strong></p>
                   </div>
                 </li>
                 <li className="flex items-start gap-3 rounded-xl border border-[#1a2c4b] bg-[#080f1f] p-3.5">

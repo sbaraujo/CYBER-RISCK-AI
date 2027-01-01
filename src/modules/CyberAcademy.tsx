@@ -5,14 +5,10 @@ import {
   Award,
   BookOpen,
   CheckCircle2,
-  Compass,
   Download,
   ExternalLink,
   FileText,
-  Flame,
   GraduationCap,
-  Image as ImageIcon,
-  Newspaper,
   Sparkles,
   Wrench,
 } from 'lucide-react';
@@ -21,170 +17,8 @@ import { CITIZEN_LESSONS, PART_ILLUSTRATIONS, SYGMA_CONTACTS } from '../data/cit
 import { useApp } from '../context/AppContext';
 import { authFetch } from '../lib/firebase';
 import { exportCertificatePdf, exportCourseWorkbookPdf, exportStudentProgressPdf } from '../lib/pdfExport';
-import type { ModuleId } from '../types/domain';
 
 type AcademyTab = 'chapters' | 'paths' | 'glossary' | 'certificates';
-
-const COURSE_SPLASH_IMAGE = '/assets/aistudio/Ecr__Futurista_de_Ciberseguran_a_SYGMA_0ed1446d.png';
-
-interface SplashHotspot {
-  id: string;
-  label: string;
-  hint: string;
-  left: string;
-  top: string;
-  width: string;
-  height: string;
-  action: 'course' | 'manual' | ModuleId;
-}
-
-const SPLASH_HOTSPOTS: SplashHotspot[] = [
-  // Top-left SYGMA AIS Logo
-  {
-    id: 'logo-manual',
-    label: 'SYGMA AIS — Manual & Contatos',
-    hint: 'Abrir Manual do Usuário',
-    left: '1.5%',
-    top: '2.5%',
-    width: '21%',
-    height: '11%',
-    action: 'manual',
-  },
-  // Left column — 6 hexagonal buttons
-  {
-    id: 'left-academy',
-    label: 'Cybersecurity Academy',
-    hint: 'Iniciar os 24 capítulos do curso',
-    left: '1.6%',
-    top: '15.2%',
-    width: '18.2%',
-    height: '8.2%',
-    action: 'course',
-  },
-  {
-    id: 'left-risks',
-    label: 'Risk Assessment',
-    hint: 'Abrir Riscos & Ativos',
-    left: '1.6%',
-    top: '24.0%',
-    width: '18.2%',
-    height: '8.2%',
-    action: 'risks',
-  },
-  {
-    id: 'left-audit',
-    label: 'Audit & Compliance',
-    hint: 'Abrir Auditoria & Maturidade',
-    left: '1.6%',
-    top: '32.7%',
-    width: '18.2%',
-    height: '8.2%',
-    action: 'audit',
-  },
-  {
-    id: 'left-simulator',
-    label: 'Incident Response Simulator',
-    hint: 'Abrir Simulador de Golpes',
-    left: '1.6%',
-    top: '41.4%',
-    width: '18.2%',
-    height: '8.2%',
-    action: 'simulator',
-  },
-  {
-    id: 'left-continuity',
-    label: 'Business Continuity',
-    hint: 'Abrir Continuidade & DRP',
-    left: '1.6%',
-    top: '50.1%',
-    width: '18.2%',
-    height: '8.2%',
-    action: 'continuity',
-  },
-  {
-    id: 'left-twin',
-    label: 'Cyber Risk Digital Twin',
-    hint: 'Abrir Gêmeo Digital',
-    left: '1.6%',
-    top: '58.8%',
-    width: '18.2%',
-    height: '8.2%',
-    action: 'twin',
-  },
-  // Center main globe / title — opens the course
-  {
-    id: 'center-enter',
-    label: 'Entrar no Curso (24 Capítulos)',
-    hint: 'Clique para abrir as aulas',
-    left: '28%',
-    top: '12%',
-    width: '44%',
-    height: '62%',
-    action: 'course',
-  },
-  // Right callout banner
-  {
-    id: 'right-banner',
-    label: 'Começar Agora — Linguagem Simples',
-    hint: 'Abrir o Módulo 01 do curso',
-    left: '82%',
-    top: '62%',
-    width: '16.5%',
-    height: '18%',
-    action: 'course',
-  },
-  // Bottom bar — 5 pillar links
-  {
-    id: 'bot-security',
-    label: 'Segurança Corporativa',
-    hint: 'Abrir Painel Executivo',
-    left: '2.0%',
-    top: '87.5%',
-    width: '13.5%',
-    height: '11%',
-    action: 'executive',
-  },
-  {
-    id: 'bot-compliance',
-    label: 'Conformidade (LGPD / RGPD)',
-    hint: 'Abrir Auditoria & Maturidade',
-    left: '16.2%',
-    top: '87.5%',
-    width: '14.5%',
-    height: '11%',
-    action: 'audit',
-  },
-  {
-    id: 'bot-risks',
-    label: 'Gestão de Riscos',
-    hint: 'Abrir Riscos & Ativos',
-    left: '31.4%',
-    top: '87.5%',
-    width: '13.2%',
-    height: '11%',
-    action: 'risks',
-  },
-  {
-    id: 'bot-continuity',
-    label: 'Continuidade de Negócios',
-    hint: 'Abrir Continuidade & DRP',
-    left: '45.3%',
-    top: '87.5%',
-    width: '15.2%',
-    height: '11%',
-    action: 'continuity',
-  },
-  {
-    id: 'bot-ai',
-    label: 'Inteligência Artificial',
-    hint: 'Abrir Assistente IA & Base',
-    left: '61.0%',
-    top: '87.5%',
-    width: '15.2%',
-    height: '11%',
-    action: 'assistant',
-  },
-];
 
 export const CyberAcademy: React.FC = () => {
   const {
@@ -196,12 +30,9 @@ export const CyberAcademy: React.FC = () => {
     certificates,
     markChapterCompleted,
     issueCertificate,
-    setActiveModule,
     notify,
   } = useApp();
 
-  const [showSplash, setShowSplash] = useState<boolean>(true);
-  const [hoveredSpot, setHoveredSpot] = useState<string | null>(null);
   const [tab, setTab] = useState<AcademyTab>('chapters');
   const [selectedPart, setSelectedPart] = useState<number>(0);
   const [activeChapterNum, setActiveChapterNum] = useState<number>(1);
@@ -233,19 +64,6 @@ export const CyberAcademy: React.FC = () => {
       }
       return next;
     });
-  };
-
-  const handleHotspotClick = (action: SplashHotspot['action']) => {
-    if (action === 'course') {
-      setShowSplash(false);
-      setTab('chapters');
-      return;
-    }
-    setActiveModule(action);
-  };
-
-  const openGuideTour = () => {
-    window.dispatchEvent(new CustomEvent('sygma:open-guide'));
   };
 
   const filteredChapters = useMemo(
@@ -312,164 +130,6 @@ export const CyberAcademy: React.FC = () => {
 
   const progressPct = Math.round((completedChapters.length / BOOK_CHAPTERS.length) * 100);
 
-  if (showSplash) {
-    const activeSpot = SPLASH_HOTSPOTS.find((s) => s.id === hoveredSpot);
-    return (
-      <div className="space-y-4">
-        {/* Compact welcome header above splash */}
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="font-display text-2xl font-bold text-white">
-              Tela de Abertura — Curso Prático de Segurança Digital
-            </h1>
-            <p className="mt-0.5 text-xs text-slate-400">
-              Clique diretamente sobre qualquer ícone da imagem abaixo para abrir o módulo correspondente, ou use o botão azul para iniciar o curso.
-            </p>
-          </div>
-          <div className="text-right shrink-0">
-            <div className="font-mono text-sm font-bold text-cyan-400 num">
-              {completedChapters.length}/24 ({progressPct}%)
-            </div>
-            <div className="text-[10px] uppercase tracking-wider text-slate-400">Seu progresso</div>
-          </div>
-        </div>
-
-        {/* Interactive Image Map */}
-        <div className="overflow-hidden rounded-2xl border border-cyan-500/35 bg-[#081020] shadow-2xl">
-          <div className="relative w-full aspect-[1672/941] select-none bg-[#070d19]">
-            <img
-              src={COURSE_SPLASH_IMAGE}
-              alt="SYGMA CYBERRISK AI — Tela de Abertura Interativa do Curso"
-              className="block h-full w-full object-cover"
-              draggable={false}
-            />
-
-            {SPLASH_HOTSPOTS.map((spot) => {
-              const isCenter = spot.id === 'center-enter';
-              const isHovered = hoveredSpot === spot.id;
-              return (
-                <button
-                  key={spot.id}
-                  type="button"
-                  onClick={() => handleHotspotClick(spot.action)}
-                  onMouseEnter={() => setHoveredSpot(spot.id)}
-                  onMouseLeave={() => setHoveredSpot(null)}
-                  onFocus={() => setHoveredSpot(spot.id)}
-                  onBlur={() => setHoveredSpot(null)}
-                  aria-label={`${spot.label}: ${spot.hint}`}
-                  title={`${spot.label} — ${spot.hint}`}
-                  style={{
-                    left: spot.left,
-                    top: spot.top,
-                    width: spot.width,
-                    height: spot.height,
-                  }}
-                  className={`absolute rounded-lg transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-cyan-400 ${
-                    isCenter
-                      ? isHovered
-                        ? 'bg-cyan-400/10 ring-1 ring-cyan-300/60'
-                        : 'bg-transparent'
-                      : isHovered
-                        ? 'bg-cyan-400/20 ring-2 ring-cyan-300 shadow-[0_0_18px_rgba(34,211,238,0.45)]'
-                        : 'bg-transparent hover:bg-cyan-400/15'
-                  }`}
-                />
-              );
-            })}
-
-            {/* Live tooltip bar overlaid subtly at top-center on hover */}
-            {activeSpot && (
-              <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 rounded-full border border-cyan-400/60 bg-[#070d19]/92 px-4 py-1.5 text-xs font-medium text-cyan-100 shadow-lg backdrop-blur-sm whitespace-nowrap">
-                <span className="font-bold text-cyan-300">{activeSpot.label}</span>
-                <span className="mx-1.5 text-slate-500">·</span>
-                <span>{activeSpot.hint}</span>
-              </div>
-            )}
-          </div>
-
-          {/* Action Dock directly beneath the opening image */}
-          <div className="border-t border-[#162440] bg-[#0a1326] p-4 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => handleHotspotClick('course')}
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white transition hover:bg-blue-500"
-              >
-                <GraduationCap className="h-4 w-4" />
-                Iniciar Curso (24 Capítulos Completos)
-              </button>
-              <button
-                type="button"
-                onClick={openGuideTour}
-                className="inline-flex items-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-4 py-2.5 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/20"
-              >
-                <Compass className="h-4 w-4" />
-                Como Usar o App (Passo a Passo)
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveModule('manual')}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#1f3356] bg-[#0c162b] px-3.5 py-2.5 text-xs font-medium text-slate-200 hover:border-cyan-400/60"
-              >
-                <BookOpen className="h-3.5 w-3.5 text-cyan-400" />
-                Manual & PDFs
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveModule('cases')}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/40 bg-red-500/10 px-3.5 py-2.5 text-xs font-semibold text-red-200 hover:bg-red-500/20"
-              >
-                <Newspaper className="h-3.5 w-3.5 text-red-400" />
-                10 Golpes & Casos Reais
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveModule('simulator')}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#1f3356] bg-[#0c162b] px-3.5 py-2.5 text-xs font-medium text-slate-200 hover:border-amber-400/60"
-              >
-                <Flame className="h-3.5 w-3.5 text-amber-400" />
-                Simulador
-              </button>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                exportCourseWorkbookPdf(organization.name);
-                notify('Apostila Completa (24 módulos em PDF) gerada.');
-              }}
-              className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2.5 text-xs font-medium text-emerald-200 hover:bg-emerald-500/20"
-            >
-              <Download className="h-3.5 w-3.5" />
-              Baixar Apostila PDF
-            </button>
-          </div>
-        </div>
-
-        {/* Accessible direct link cards (great for mobile/touch users) */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
-          {[
-            { label: '1. Curso (24 Cap.)', desc: 'Sem precisar do livro', action: 'course' as const },
-            { label: '2. Riscos', desc: 'O que proteger primeiro', action: 'risks' as const },
-            { label: '3. Auditoria', desc: 'LGPD, RGPD e checklists', action: 'audit' as const },
-            { label: '4. Simulador', desc: 'Treinar contra golpes', action: 'simulator' as const },
-            { label: '5. Continuidade', desc: 'Backup e Plano B', action: 'continuity' as const },
-            { label: '6. Gêmeo Digital', desc: 'Mapa de dependências', action: 'twin' as const },
-          ].map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              onClick={() => handleHotspotClick(item.action)}
-              className="rounded-xl border border-[#162440] bg-[#0b1324] p-3 text-left transition hover:border-cyan-500/50 hover:bg-[#0f1d36]"
-            >
-              <div className="text-xs font-bold text-white">{item.label}</div>
-              <div className="mt-0.5 text-[11px] text-slate-400">{item.desc}</div>
-            </button>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-5">
       {/* Header */}
@@ -485,14 +145,6 @@ export const CyberAcademy: React.FC = () => {
             <div className="font-mono text-sm font-bold text-cyan-400 num">{completedChapters.length}/24 ({progressPct}%)</div>
             <div className="text-[10px] uppercase tracking-wider text-slate-400">Progresso geral</div>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowSplash(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#1f3356] bg-[#0c162b] px-3 py-2 text-xs font-medium text-slate-200 hover:border-cyan-400/60"
-          >
-            <ImageIcon className="h-3.5 w-3.5 text-cyan-400" />
-            Abertura
-          </button>
           <button
             type="button"
             onClick={() => {

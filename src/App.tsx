@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { AppProvider, useApp } from './context/AppContext';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LandingScreen } from './components/LandingScreen';
@@ -18,9 +18,11 @@ import { ThirdPartyRisk } from './modules/ThirdPartyRisk';
 import { SOCOperations } from './modules/SOCOperations';
 import { AIAssistantRAG } from './modules/AIAssistantRAG';
 import { PlatformAdmin } from './modules/PlatformAdmin';
+import type { ModuleId } from './types/domain';
 
 const WorkspaceRouter: React.FC = () => {
-  const { user, authReady, isSandbox, activeModule } = useApp();
+  const { user, authReady, isSandbox, enterSandbox, activeModule, setActiveModule } = useApp();
+  const [showOpening, setShowOpening] = useState(true);
 
   if (!authReady) {
     return (
@@ -30,8 +32,17 @@ const WorkspaceRouter: React.FC = () => {
     );
   }
 
-  if (!user && !isSandbox) {
-    return <LandingScreen />;
+  const handleOpeningNavigate = (moduleId: ModuleId) => {
+    if (user) {
+      setActiveModule(moduleId);
+    } else {
+      enterSandbox(moduleId);
+    }
+    setShowOpening(false);
+  };
+
+  if (showOpening || (!user && !isSandbox)) {
+    return <LandingScreen onNavigate={handleOpeningNavigate} />;
   }
 
   const renderModule = () => {
@@ -55,7 +66,11 @@ const WorkspaceRouter: React.FC = () => {
     }
   };
 
-  return <AppShell>{renderModule()}</AppShell>;
+  return (
+    <AppShell onOpenOpeningScreen={() => setShowOpening(true)}>
+      {renderModule()}
+    </AppShell>
+  );
 };
 
 export default function App() {

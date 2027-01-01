@@ -78,7 +78,10 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const AppShell: React.FC<{
+  children: React.ReactNode;
+  onOpenOpeningScreen?: () => void;
+}> = ({ children, onOpenOpeningScreen }) => {
   const {
     user,
     isSandbox,
@@ -130,7 +133,18 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const sidebarContent = (
     <div className="flex h-full flex-col bg-[#080f1f] border-r border-[#162440]">
       <div className="flex items-center justify-between px-4 py-4 border-b border-[#162440]">
-        <BrandLogo />
+        <button
+          type="button"
+          onClick={() => {
+            if (onOpenOpeningScreen) onOpenOpeningScreen();
+            else exitSandbox();
+            setMobileOpen(false);
+          }}
+          className="text-left focus:outline-none focus:ring-2 focus:ring-cyan-400 rounded-md"
+          title="Voltar para a Tela de Abertura"
+        >
+          <BrandLogo />
+        </button>
         <button
           type="button"
           onClick={() => setMobileOpen(false)}
@@ -199,14 +213,28 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         </div>
         <div className="mt-2.5 flex items-center justify-between gap-2">
           {user ? (
-            <button
-              type="button"
-              onClick={signOutUser}
-              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#1f3356] px-2.5 py-1.5 text-xs text-slate-300 hover:bg-[#13223d] hover:text-white"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              {t.common.signOut}
-            </button>
+            <div className="flex w-full gap-1.5">
+              {onOpenOpeningScreen && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onOpenOpeningScreen();
+                    setMobileOpen(false);
+                  }}
+                  className="rounded-lg border border-[#1f3356] px-2.5 py-1.5 text-xs text-slate-300 hover:bg-[#13223d] hover:text-white"
+                >
+                  Início
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={signOutUser}
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#1f3356] px-2.5 py-1.5 text-xs text-slate-300 hover:bg-[#13223d] hover:text-white"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                {t.common.signOut}
+              </button>
+            </div>
           ) : (
             <div className="flex w-full gap-1.5">
               <button
@@ -218,7 +246,11 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               </button>
               <button
                 type="button"
-                onClick={exitSandbox}
+                onClick={() => {
+                  if (onOpenOpeningScreen) onOpenOpeningScreen();
+                  else exitSandbox();
+                  setMobileOpen(false);
+                }}
                 className="rounded-lg border border-[#1f3356] px-2.5 py-1.5 text-xs text-slate-300 hover:bg-[#13223d]"
               >
                 Início
