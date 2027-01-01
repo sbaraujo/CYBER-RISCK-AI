@@ -1,0 +1,100 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-navy-950: #050912;
+  --color-navy-900: #070d19;
+  --color-navy-850: #0b1324;
+  --color-navy-800: #0f1a2e;
+  --color-navy-700: #162440;
+  --color-navy-600: #1f3356;
+
+  --color-electric-500: #3b82f6;
+  --color-electric-600: #2563eb;
+  --color-cyan-400: #22d3ee;
+  --color-cyan-500: #06b6d4;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  /* Custom refined scrollbars for enterprise density */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.22);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(34, 211, 238, 0.4);
+  }
+}
+
+/* Tabular figures helper */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Subtle architectural grid backdrop for auth/landing hero */
+.cyber-grid {
+  background-image:
+    linear-gradient(to right, rgba(34, 211, 238, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 211, 238, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Light-mode surface adjustments */
+html:not(.dark) body {
+  background-color: #f4f7fb;
+  color: #0f172a;
+}
+
+/* React Flow theme integration */
+.react-flow__node {
+  font-family: var(--font-sans);
+}
+.react-flow__controls button {
+  background-color: #0f1a2e;
+  border-color: #1f3356;
+  color: #cbd5e1;
+}
+.react-flow__controls button:hover {
+  background-color: #162440;
+  color: #22d3ee;
+}
+.react-flow__minimap {
+  background-color: #0b1324;
+  border: 1px solid #1f3356;
+}
+.react-flow__attribution {
+  display: none;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+}

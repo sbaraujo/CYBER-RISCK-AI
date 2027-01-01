@@ -1,0 +1,268 @@
+import type { SimulationScenario } from '../types/domain';
+
+export const SIMULATION_SCENARIOS: SimulationScenario[] = [
+  {
+    id: 'sim-ransomware-beta',
+    title: 'Ransomware com Dupla Extorsão (Empresa Beta)',
+    sector: 'Enterprise / Serviços',
+    difficulty: 'advanced',
+    bookRef: 'Cap. 14 & Cap. 24 (9 Fases)',
+    summary: 'Criptografia massiva de servidores Windows AD, compartilhamentos SMB e ameaça de vazamento de dados de clientes em 48h.',
+    objectives: ['Conter propagação lateral', 'Preservar evidências voláteis', 'Validar backups imutáveis 3-2-1-1-0', 'Cumprir prazo ANPD (3 dias úteis)'],
+    rolesInvolved: ['CSIRT Lead', 'CISO', 'Infraestrutura', 'DPO', 'Jurídico', 'Comunicação'],
+    steps: [
+      {
+        id: 'step-1',
+        phase: 'Detecção & Triagem',
+        timestamp: '08:15 BRT',
+        inject: 'EDR alerta picos de escrita SMB em 42 estações e arquivo README_DECRYPT.txt no servidor de arquivos principal. Helpdesk recebe 35 chamados simultâneos.',
+        options: [
+          { id: 'a', label: 'Desligar imediatamente todos os servidores da tomada para parar a criptografia.', impact: 'Perde memória RAM (chaves/IoCs) e pode corromper bancos de dados em produção.', points: 10, timePenaltyMin: 45, riskDelta: 'Evidência forense perdida', isBest: false },
+          { id: 'b', label: 'Isolar segmentos afetados na rede (VLAN/EDR), preservar RAM dos hosts-chave e acionar sala de guerra do CSIRT.', impact: 'Interrompe propagação lateral preservando artefatos voláteis para perícia.', points: 35, timePenaltyMin: 15, riskDelta: 'Propagação contida', isBest: true },
+          { id: 'c', label: 'Aguardar análise completa do antivírus por 2 horas antes de escalar.', impact: 'Permite comprometimento do Domain Controller e backups online.', points: 0, timePenaltyMin: 120, riskDelta: 'Escalada crítica para AD', isBest: false },
+        ],
+      },
+      {
+        id: 'step-2',
+        phase: 'Contenção & Credenciais',
+        timestamp: '09:00 BRT',
+        inject: 'Logs do Windows Event ID 4672 e 4732 mostram uma conta de serviço com privilégio Domain Admin sendo usada em horários anômalos.',
+        options: [
+          { id: 'a', label: 'Revogar tickets Kerberos (double KRBTGT reset), bloquear conta comprometida e exigir MFA em contas privilegiadas.', impact: 'Neutraliza persistência por Golden Ticket e acessos privilegiados do atacante.', points: 35, timePenaltyMin: 20, riskDelta: 'Identidade estabilizada', isBest: true },
+          { id: 'b', label: 'Apenas trocar a senha da conta de serviço comprometida.', impact: 'Atacante mantém tickets Kerberos válidos e portas dos fundos.', points: 10, timePenaltyMin: 40, riskDelta: 'Persistência ativa', isBest: false },
+          { id: 'c', label: 'Desabilitar todos os usuários do domínio por tempo indeterminado.', impact: 'Paralisação desnecessária de áreas críticas não afetadas.', points: 15, timePenaltyMin: 60, riskDelta: 'Impacto operacional alto', isBest: false },
+        ],
+      },
+      {
+        id: 'step-3',
+        phase: 'Recuperação & Decisão Executiva',
+        timestamp: '14:30 BRT',
+        inject: 'Atacantes publicam 5% da amostra no site de extorsão exigindo US$ 450 mil. O repositório de backup imutável (Object Lock WORM) está intacto, com RPO de 4 horas.',
+        options: [
+          { id: 'a', label: 'Pagar o resgate em sigilo para evitar notificação à ANPD.', impact: 'Não garante exclusão dos dados, financia o crime e viola dever legal de transparência LGPD.', points: 0, timePenaltyMin: 90, riskDelta: 'Exposição legal severa', isBest: false },
+          { id: 'b', label: 'Restaurar em ambiente limpo validado, preservar evidências para PF/boletim e notificar ANPD (3 dias úteis) e titulares afetados.', impact: 'Recuperação segura sem pagamento e conformidade com Resolução CD/ANPD 15/2024.', points: 30, timePenaltyMin: 30, riskDelta: 'Resiliência comprovada', isBest: true },
+          { id: 'c', label: 'Restaurar diretamente sobre os servidores existentes sem reconstruir o SO.', impact: 'Risco elevado de reinfecção por persistência oculta.', points: 10, timePenaltyMin: 50, riskDelta: 'Risco de reinfecção', isBest: false },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'sim-phishing-bec',
+    title: 'Phishing Direcionado & Fraude BEC / PIX',
+    sector: 'Financeiro / Corporativo',
+    difficulty: 'basic',
+    bookRef: 'Cap. 14 & Cap. 20',
+    summary: 'Comprometimento da caixa postal do diretor financeiro (whaling) seguido de solicitação fraudulenta de transferência PIX de alto valor.',
+    objectives: ['Identificar cabeçalhos e domínio spoofado', 'Revogar sessões OAuth/MFA', 'Acionar bloqueio financeiro e preservação de logs'],
+    rolesInvolved: ['Analista SOC N1', 'Financeiro', 'IAM Admin', 'Jurídico'],
+    steps: [
+      {
+        id: 'p1',
+        phase: 'Detecção',
+        timestamp: '10:05 BRT',
+        inject: 'Analista financeiro recebe e-mail urgente aparentemente do CFO pedindo alteração de chave PIX de fornecedor para pagamento de R$ 280 mil.',
+        options: [
+          { id: 'a', label: 'Verificar SPF/DKIM/DMARC e confirmar por canal alternativo (telefone pré-cadastrado) antes de executar.', impact: 'Bloqueia a fraude antes do desembolso financeiro.', points: 50, timePenaltyMin: 10, riskDelta: 'Perda evitada', isBest: true },
+          { id: 'b', label: 'Responder ao próprio e-mail perguntando se é verdadeiro.', impact: 'Responde diretamente ao atacante controlando a thread.', points: 10, timePenaltyMin: 20, riskDelta: 'Risco mantido', isBest: false },
+          { id: 'c', label: 'Efetuar o pagamento e registrar depois.', impact: 'Prejuízo imediato de R$ 280 mil.', points: 0, timePenaltyMin: 15, riskDelta: 'Perda financeira confirmada', isBest: false },
+        ],
+      },
+      {
+        id: 'p2',
+        phase: 'Contenção',
+        timestamp: '10:40 BRT',
+        inject: 'Confirma-se login anômalo do CFO a partir de IP externo desconhecido com regra automática de encaminhamento de e-mails criada.',
+        options: [
+          { id: 'a', label: 'Revogar refresh tokens, remover regra de encaminhamento, redefinir senha e reforçar MFA resistente a phishing (FIDO2).', impact: 'Elimina acesso persistente e impede interceptação futura.', points: 50, timePenaltyMin: 15, riskDelta: 'Conta protegida', isBest: true },
+          { id: 'b', label: 'Apenas apagar a regra de encaminhamento.', impact: 'Sessão roubada permanece ativa no tenant de e-mail.', points: 10, timePenaltyMin: 30, riskDelta: 'Token ainda válido', isBest: false },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'sim-data-leakage',
+    title: 'Vazamento de Dados Pessoais Sensíveis',
+    sector: 'Saúde / Varejo',
+    difficulty: 'intermediate',
+    bookRef: 'Cap. 5 & Cap. 24',
+    summary: 'Bucket de armazenamento em nuvem configurado publicamente expõe 120 mil registros de clientes incluindo CPF e histórico médico.',
+    objectives: ['Fechar exposição pública', 'Dimensionar escopo de dados afetados', 'Preparar comunicação ANPD/RGPD'],
+    rolesInvolved: ['Cloud Sec', 'DPO', 'Comunicação', 'Jurídico'],
+    steps: [
+      {
+        id: 'dl1',
+        phase: 'Contenção Imediata',
+        timestamp: '11:20 BRT',
+        inject: 'Pesquisador de segurança notifica via canal responsável que um bucket S3 de relatórios contém CSVs acessíveis sem autenticação.',
+        options: [
+          { id: 'a', label: 'Bloquear acesso público imediatamente, preservar logs de acesso (CloudTrail/Access Logs) e iniciar avaliação de impacto LGPD.', impact: 'Estanca exposição sem destruir provas de quem baixou os arquivos.', points: 50, timePenaltyMin: 15, riskDelta: 'Exposição encerrada', isBest: true },
+          { id: 'b', label: 'Deletar imediatamente o bucket inteiro incluindo logs.', impact: 'Impossibilita provar escopo para ANPD e destrói cadeia de custódia.', points: 5, timePenaltyMin: 40, riskDelta: 'Cegueira forense', isBest: false },
+        ],
+      },
+      {
+        id: 'dl2',
+        phase: 'Notificação Regulatória',
+        timestamp: '16:00 BRT',
+        inject: 'Logs confirmam download de 38.000 registros sensíveis por IP externo há 14 horas.',
+        options: [
+          { id: 'a', label: 'Preparar RIPD complementar e comunicar ANPD dentro de 3 dias úteis (BR) ou CNPD em 72h (PT) + titulares com orientação prática.', impact: 'Cumpre LGPD/RGPD e reduz risco de sanção agravada.', points: 50, timePenaltyMin: 25, riskDelta: 'Conformidade regulatória', isBest: true },
+          { id: 'b', label: 'Manter em sigilo aguardando se os dados aparecem na dark web.', impact: 'Violação grave dos artigos 48 e 52 da LGPD.', points: 0, timePenaltyMin: 120, riskDelta: 'Multa potencial elevada', isBest: false },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'sim-credential-theft',
+    title: 'Roubo de Credenciais e Abuso de VPN',
+    sector: 'Tecnologia / Telecom',
+    difficulty: 'intermediate',
+    bookRef: 'Cap. 3 & Cap. 7',
+    summary: 'Credenciais vazadas em infostealer são usadas para acesso VPN sem MFA fora do horário comercial.',
+    objectives: ['Detectar login impossível', 'Revogar credenciais e chaves API', 'Implementar acesso Zero Trust'],
+    rolesInvolved: ['IAM Lead', 'SOC N2', 'Network Sec'],
+    steps: [
+      {
+        id: 'ct1',
+        phase: 'Resposta Rápida',
+        timestamp: '22:10 BRT',
+        inject: 'VPN registra sessão simultânea de São Paulo e Bucareste com a mesma credencial de engenheiro DevOps.',
+        options: [
+          { id: 'a', label: 'Encerrar sessões VPN, rotacionar segredos de CI/CD/SSH acessados pelo usuário e exigir aprovação do gestor com MFA FIDO2.', impact: 'Corta lateralização para produção e repositórios de código.', points: 100, timePenaltyMin: 20, riskDelta: 'Acesso revogado', isBest: true },
+          { id: 'b', label: 'Enviar e-mail ao colaborador para responder na manhã seguinte.', impact: 'Janela de 10 horas livre para exfiltração de segredos.', points: 10, timePenaltyMin: 180, riskDelta: 'Exfiltração provável', isBest: false },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'sim-server-compromise',
+    title: 'Comprometimento de Servidor Linux Web',
+    sector: 'E-commerce / SaaS',
+    difficulty: 'intermediate',
+    bookRef: 'Cap. 8 & Cap. 10',
+    summary: 'Exploração de vulnerabilidade RCE em aplicação web exposta permite instalação de webshell e mineração/exfiltração.',
+    objectives: ['Isolar VM comprometida', 'Capturar evidências em `/var/log`', 'Corrigir falha raiz e reconstruir imagem'],
+    rolesInvolved: ['AppSec', 'SRE', 'Forense'],
+    steps: [
+      {
+        id: 'sc1',
+        phase: 'Análise e Erradicação',
+        timestamp: '15:05 BRT',
+        inject: 'Monitoramento aponta processo suspeito spawnado por `www-data` fazendo conexões periódicas para IP C2.',
+        options: [
+          { id: 'a', label: 'Remover do load balancer, capturar snapshot forense/logs, bloquear egress C2 e reconstruir servidor a partir de imagem limpa corrigida.', impact: 'Erradicação confiável com preservação de causa raiz.', points: 100, timePenaltyMin: 25, riskDelta: 'Webshell erradicada', isBest: true },
+          { id: 'b', label: 'Apenas matar o processo e reiniciar o Nginx.', impact: 'Webshell e crontabs maliciosos retornam minutos depois.', points: 15, timePenaltyMin: 60, riskDelta: 'Comprometimento contínuo', isBest: false },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'sim-cloud-outage',
+    title: 'Indisponibilidade Crítica de Nuvem (Multi-AZ)',
+    sector: 'FinTech / SaaS',
+    difficulty: 'intermediate',
+    bookRef: 'Cap. 9 & Cap. 16',
+    summary: 'Falha regional no provedor cloud derruba APIs de pagamento e painel de clientes exigindo failover DRP.',
+    objectives: ['Executar plano DRP', 'Validar RTO/RPO reais', 'Gerir comunicação de crise'],
+    rolesInvolved: ['Cloud Architect', 'Continuidade', 'Comunicação'],
+    steps: [
+      {
+        id: 'co1',
+        phase: 'Acionamento de DRP',
+        timestamp: '13:12 BRT',
+        inject: 'Região principal `sa-east-1` apresenta perda total de disponibilidade de banco gerenciado há 18 minutos. RTO contratual é de 2 horas.',
+        options: [
+          { id: 'a', label: 'Ativar protocolo DRP para região secundária (Warm/Hot Standby), validar consistência de replicação e atualizar página de status.', impact: 'Mantém continuidade dentro do RTO e reduz custo de parada.', points: 100, timePenaltyMin: 30, riskDelta: 'Serviço restabelecido', isBest: true },
+          { id: 'b', label: 'Aguardar indefinidamente o retorno da região primária sem notificar clientes.', impact: 'Estoura RTO/SLA e gera multas contratuais.', points: 10, timePenaltyMin: 120, riskDelta: 'SLA violado', isBest: false },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'sim-supplier-compromise',
+    title: 'Comprometimento de Fornecedor SaaS / Cadeia',
+    sector: 'Corporativo / Indústria',
+    difficulty: 'advanced',
+    bookRef: 'Cap. 17 & Cap. 10',
+    summary: 'Fornecedor de folha de pagamento com integração API sofre invasão e solicita atualização emergencial de biblioteca.',
+    objectives: ['Cortar tokens de integração comprometidos', 'Auditar acessos de terceiros', 'Revisar cláusulas contratuais'],
+    rolesInvolved: ['Third-Party Risk', 'CISO', 'Jurídico'],
+    steps: [
+      {
+        id: 'sp1',
+        phase: 'Contenção da Cadeia',
+        timestamp: '09:45 BRT',
+        inject: 'Fornecedor notifica possível acesso indevido ao seu ambiente de produção contendo chaves OAuth de clientes.',
+        options: [
+          { id: 'a', label: 'Revogar imediatamente credenciais/webhooks do fornecedor, inspecionar logs de API dos últimos 30 dias e acionar plano de contingência manual.', impact: 'Elimina vetor de ataque vindo da cadeia de suprimentos.', points: 100, timePenaltyMin: 20, riskDelta: 'Integrações protegidas', isBest: true },
+          { id: 'b', label: 'Manter a integração ativa até receber relatório final daqui a 7 dias.', impact: 'Exposição prolongada a movimento lateral via terceiro.', points: 10, timePenaltyMin: 140, riskDelta: 'Risco contínuo', isBest: false },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'sim-critical-infra',
+    title: 'Ataque a Infraestrutura Crítica (Energia)',
+    sector: 'Energia / PNSIC',
+    difficulty: 'advanced',
+    bookRef: 'Cap. 11 & Cap. 23',
+    summary: 'Tentativa coordenada de acesso não autorizado à IDMZ entre rede corporativa (IT) e supervisório SCADA de subestação (OT).',
+    objectives: ['Garantir isolamento Purdue/IDMZ', 'Priorizar segurança física/humana', 'Coordenar com autoridades setoriais'],
+    rolesInvolved: ['OT Security', 'Engenharia', 'Diretoria Crise'],
+    steps: [
+      {
+        id: 'ci1',
+        phase: 'Isolamento IT/OT',
+        timestamp: '03:22 BRT',
+        inject: 'Firewall da IDMZ detecta tentativas repetidas de conexão Modbus TCP (porta 502) partindo de um servidor jump comprometido.',
+        options: [
+          { id: 'a', label: 'Fechar completamente o conduto IT-OT (modo ilha operacional), confirmar integridade manual local das proteções e isolar o jump host.', impact: 'Protege a segurança funcional (IEC 61511) e evita atuação indevida em relés.', points: 100, timePenaltyMin: 15, riskDelta: 'Subestação segura', isBest: true },
+          { id: 'b', label: 'Executar scan ativo agressivo de vulnerabilidades na rede dos CLPs.', impact: 'Pode travar equipamentos OT legados e causar blecaute.', points: 0, timePenaltyMin: 60, riskDelta: 'Falha operacional OT', isBest: false },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'sim-ot-industrial',
+    title: 'Perturbação em Rede Industrial OT / PLC',
+    sector: 'Manufatura / Smart Building',
+    difficulty: 'advanced',
+    bookRef: 'Cap. 11 & Cap. 15',
+    summary: 'Manipulação não autorizada de setpoints no BMS (BACnet/Modbus) ameaça climatização de data center e controle predial.',
+    objectives: ['Assumir operação manual segura', 'Isolar VLAN BMS', 'Integrar logs BMS/SIEM'],
+    rolesInvolved: ['Facilities / BMS', 'OT Sec', 'NOC'],
+    steps: [
+      {
+        id: 'ot1',
+        phase: 'Segurança Física e Cibernética',
+        timestamp: '19:10 BRT',
+        inject: 'Sensores térmicos do Data Center sobem de 21°C para 31°C após alteração remota não programada no controlador HVAC.',
+        options: [
+          { id: 'a', label: 'Passar chillers para operação manual segura no painel local, isolar porta BACnet exposta e investigar conta de integrador externo.', impact: 'Impede parada térmica dos servidores e preserva rastreabilidade.', points: 100, timePenaltyMin: 10, riskDelta: 'Temperatura estabilizada', isBest: true },
+          { id: 'b', label: 'Desativar todos os alarmes térmicos temporariamente para evitar spam.', impact: 'Desarme térmico catastrófico do data center.', points: 0, timePenaltyMin: 45, riskDelta: 'Risco físico severo', isBest: false },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'sim-hospital-his',
+    title: 'Interrupção Crítica de Sistema Hospitalar (HIS/PACS)',
+    sector: 'Saúde / Hospitalar',
+    difficulty: 'advanced',
+    bookRef: 'Cap. 1, Cap. 23 & Cap. 24',
+    summary: 'Indisponibilidade de prontuário eletrônico (HIS/EHR) e imagem (PACS) durante atendimento de urgência exige contingência assistencial.',
+    objectives: ['Priorizar segurança do paciente', 'Ativar formulários manuais BCP', 'Restaurar sistemas críticos por prioridade'],
+    rolesInvolved: ['Direção Clínica', 'CISO Hospitalar', 'TI Saúde', 'DPO'],
+    steps: [
+      {
+        id: 'h1',
+        phase: 'Continuidade Assistencial',
+        timestamp: '06:50 BRT',
+        inject: 'Prontuário eletrônico HIS e imagens PACS ficam inacessíveis no Pronto-Socorro e Centro Cirúrgico. Há suspeita de criptografia em rede.',
+        options: [
+          { id: 'a', label: 'Acionar imediatamente protocolo assistencial de contingência (fluxo em papel e triagem segura), isolar segmentos não clínicos e priorizar restauração de HIS/UTI/PACS.', impact: 'Garante segurança da vida do paciente enquanto TI contém e recupera com segurança.', points: 100, timePenaltyMin: 15, riskDelta: 'Pacientes protegidos', isBest: true },
+          { id: 'b', label: 'Suspender completamente o atendimento de emergência até TI finalizar perícia.', impact: 'Risco direto à vida humana.', points: 0, timePenaltyMin: 120, riskDelta: 'Risco assistencial crítico', isBest: false },
+        ],
+      },
+    ],
+  },
+];

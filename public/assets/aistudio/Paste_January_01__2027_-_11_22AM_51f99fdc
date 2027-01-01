@@ -1,0 +1,1233 @@
+
+================================================================
+SYGMA CYBERRISK AI
+MASTER DEVELOPMENT PROMPT — DEFINITIVE EDITION
+================================================================
+
+PRODUCT:
+SYGMA CYBERRISK AI
+
+FULL NAME:
+Intelligent Cybersecurity Training, Risk Assessment,
+Audit, Compliance & Enterprise Resilience Platform.
+
+DEVELOPMENT ENVIRONMENT:
+Google AI Studio — Build Mode.
+
+PRODUCT OWNER:
+SYGMA AIS / UNIVERSYGMA.
+
+PRIMARY MARKETS:
+Brazil and Portugal, with international expansion capability.
+
+BUSINESS MODEL:
+Integrated professional training and enterprise risk management.
+
+DEPLOYMENT:
+HYBRID — CLOUD SAAS + PRIVATE CLOUD + ON-PREMISES.
+
+APPLICATION:
+Desktop-first, responsive, PWA-ready.
+
+LANGUAGES:
+Portuguese (Brazil), Portuguese (Portugal), English.
+Implement internationalization from the beginning.
+
+================================================================
+1. MASTER OBJECTIVE
+================================================================
+
+Develop a complete, professional, commercially deployable
+cybersecurity platform.
+
+The application must integrate two principal business areas:
+
+A. CYBERSECURITY ACADEMY
+Professional education, training, assessments,
+interactive exercises, certifications and simulations.
+
+B. CYBER RISK INTELLIGENCE
+Enterprise risk management, audits, compliance,
+risk engineering, maturity assessment, continuity,
+incident management and executive intelligence.
+
+Both areas must operate within one integrated platform.
+
+The platform must support multiple organizations,
+departments, users, roles, subscription plans and
+independent data environments.
+
+DO NOT CREATE ONLY A VISUAL PROTOTYPE.
+
+Build actual functional modules with database persistence,
+business logic, validations, security and tested workflows.
+
+================================================================
+2. PRIMARY REFERENCE BIBLIOGRAPHY
+================================================================
+
+Use the attached document as the primary knowledge source:
+
+FUNDAMENTOS DE CYBERSEGURANÇA PRÁTICA
+Author: Sérgio Baptista de Araújo
+Publisher: EDYGMA
+Brazilian edition: 2026.
+
+Use its 24 chapters as the principal educational structure.
+
+Preserve:
+- Technical concepts.
+- Chapter organization.
+- Terminology.
+- Examples.
+- Exercises.
+- Learning objectives.
+
+Implement a DOCUMENT KNOWLEDGE MANAGEMENT SYSTEM.
+
+Features:
+- PDF and DOCX ingestion.
+- Document parsing.
+- Text extraction.
+- Chapter and section indexing.
+- Semantic search.
+- Vector retrieval.
+- RAG.
+- Document version management.
+- Source citations.
+- Knowledge update history.
+
+Every answer derived from the book must identify
+the corresponding chapter and section whenever possible.
+
+Do not fabricate bibliographic citations.
+
+Treat external technical references separately from
+the author's original content.
+
+================================================================
+3. MAIN APPLICATION MODULES
+================================================================
+
+Implement the following 12 modules:
+
+01. CYBERSECURITY ACADEMY
+02. CYBER RISK ASSESSMENT
+03. AUDIT & COMPLIANCE
+04. INCIDENT RESPONSE SIMULATOR
+05. BUSINESS CONTINUITY
+06. CYBER RISK DIGITAL TWIN
+07. EXECUTIVE INTELLIGENCE
+08. AI CYBERSECURITY ASSISTANT
+09. VULNERABILITY MANAGEMENT
+10. THIRD PARTY RISK
+11. SOC & SECURITY OPERATIONS
+12. PLATFORM ADMINISTRATION
+
+All modules must share the same organization,
+user, asset, evidence and risk databases.
+
+Create configurable permissions to enable or
+disable modules according to the commercial license.
+
+================================================================
+4. CYBERSECURITY ACADEMY
+================================================================
+
+Create a complete learning management environment.
+
+Implement:
+- Course catalog.
+- Learning paths.
+- Training programs.
+- Educational modules.
+- Interactive lessons.
+- Video integration.
+- Technical illustrations.
+- Diagrams.
+- Glossary.
+- Downloadable materials.
+- Practical exercises.
+- Quizzes.
+- Examinations.
+- Certificates.
+- Learning analytics.
+- Individual progress.
+- Group progress.
+- Instructor dashboard.
+
+Create three learning levels:
+
+BASIC
+INTERMEDIATE
+ADVANCED
+
+Support training by professional role.
+
+Examples:
+- Directors.
+- Managers.
+- IT professionals.
+- Auditors.
+- Security analysts.
+- Financial employees.
+- Industrial operators.
+- Hospital employees.
+- General staff.
+
+Implement adaptive learning.
+
+The AI must identify learning deficiencies
+and recommend additional educational activities.
+
+Allow administrators to create and modify courses.
+
+Do not automatically award certificates without
+satisfying the configured assessment requirements.
+
+================================================================
+5. CYBER RISK ASSESSMENT
+================================================================
+
+Develop a professional risk engineering module.
+
+ASSET MANAGEMENT:
+
+- Asset registration.
+- Asset categorization.
+- Asset owner.
+- Asset location.
+- Asset criticality.
+- Data classification.
+- Business dependency.
+- Confidentiality.
+- Integrity.
+- Availability.
+- Replacement value.
+- Recovery requirements.
+
+THREAT MANAGEMENT:
+
+- Threat identification.
+- Threat classification.
+- Threat sources.
+- Attack scenarios.
+- Likelihood.
+- Impact.
+- Threat history.
+
+VULNERABILITY MANAGEMENT:
+
+- Vulnerability identification.
+- Technical severity.
+- CVE references.
+- CVSS scores.
+- Exposure.
+- Remediation.
+- Verification.
+
+RISK ENGINE:
+
+- Qualitative analysis.
+- Semi-quantitative analysis.
+- Quantitative analysis.
+- Probability.
+- Impact.
+- Risk matrix 5x5.
+- Inherent risk.
+- Control assessment.
+- Residual risk.
+- Risk acceptance.
+- Risk transfer.
+- Risk mitigation.
+- Risk avoidance.
+- Financial exposure.
+- Risk appetite.
+- Risk tolerance.
+
+Implement configurable assessment methodologies.
+
+All calculations must be deterministic and documented.
+
+Never allow generative AI to arbitrarily modify
+mathematical risk scores.
+
+Provide complete calculation traceability.
+
+================================================================
+6. RISK MATRIX AND CALCULATION ENGINE
+================================================================
+
+Implement a configurable 5x5 matrix.
+
+PROBABILITY:
+1. Rare.
+2. Unlikely.
+3. Possible.
+4. Likely.
+5. Almost certain.
+
+IMPACT:
+1. Insignificant.
+2. Minor.
+3. Moderate.
+4. Major.
+5. Catastrophic.
+
+Basic risk score:
+
+RISK = PROBABILITY x IMPACT
+
+Implement configurable risk bands.
+
+Example initial configuration:
+
+1-4: LOW
+5-9: MODERATE
+10-16: HIGH
+17-25: CRITICAL
+
+Allow authorized administrators to configure
+the thresholds and document their justification.
+
+Calculate inherent risk before controls.
+
+Assess controls individually.
+
+Calculate residual risk using the same methodology,
+after documented reassessment of probability and impact.
+
+Do not assume that installing a control automatically
+reduces risk by a fixed percentage.
+
+Implement financial risk analysis:
+
+SLE = Single Loss Expectancy.
+ARO = Annual Rate of Occurrence.
+ALE = Annual Loss Expectancy.
+
+ALE = SLE x ARO.
+
+Support uncertainty ranges and scenarios.
+
+Implement KRI with:
+- Definition.
+- Formula.
+- Data source.
+- Owner.
+- Frequency.
+- Warning threshold.
+- Critical threshold.
+- Historical evolution.
+- Response procedure.
+
+Implement BIA with:
+- Business processes.
+- Financial impacts.
+- Operational impacts.
+- Legal impacts.
+- Human impacts.
+- Reputational impacts.
+- RTO.
+- RPO.
+- MTPD.
+
+================================================================
+7. AUDIT & COMPLIANCE
+================================================================
+
+Create a configurable audit management environment.
+
+Audit domains:
+
+- Governance.
+- Identity management.
+- Network security.
+- Endpoint security.
+- Cloud security.
+- Application security.
+- Data protection.
+- Physical security.
+- Backup.
+- Incident response.
+- Business continuity.
+- Supplier security.
+- Industrial security.
+- Privacy.
+
+Every audit question must support:
+
+COMPLIANT
+PARTIALLY COMPLIANT
+NON-COMPLIANT
+NOT APPLICABLE
+NOT ASSESSED
+
+Include:
+- Evidence attachments.
+- Comments.
+- Assessor.
+- Responsible person.
+- Audit date.
+- Finding classification.
+- Recommendation.
+- Corrective action.
+- Deadline.
+- Approval.
+- Verification.
+
+Create an evidence management repository.
+
+Implement audit trails.
+
+Create customizable audit templates.
+
+================================================================
+8. MATURITY ASSESSMENT
+================================================================
+
+Implement a five-level maturity model:
+
+LEVEL 1 — INITIAL
+LEVEL 2 — BASIC
+LEVEL 3 — DEFINED
+LEVEL 4 — MANAGED
+LEVEL 5 — OPTIMIZED
+
+Evaluate maturity by domain and organization.
+
+Create:
+- Radar charts.
+- Maturity heatmaps.
+- Comparative assessments.
+- Historical evolution.
+- Gap analysis.
+- Improvement recommendations.
+
+Clearly distinguish maturity scores from risk scores.
+
+Do not treat an average score as proof of compliance.
+
+================================================================
+9. INCIDENT RESPONSE SIMULATOR
+================================================================
+
+Create an interactive tabletop simulation engine.
+
+INITIAL SCENARIOS:
+
+- Ransomware.
+- Phishing.
+- Data leakage.
+- Credential theft.
+- Server compromise.
+- Cloud service outage.
+- Supplier compromise.
+- Critical infrastructure incident.
+- Industrial OT incident.
+- Hospital system disruption.
+
+Each simulation must include:
+
+1. Scenario briefing.
+2. Organization profile.
+3. Roles and participants.
+4. Initial incident.
+5. Progressive event injections.
+6. Decision alternatives.
+7. Decision deadlines.
+8. Consequence simulation.
+9. Incident timeline.
+10. Final assessment.
+
+Evaluate:
+- Decision quality.
+- Response prioritization.
+- Communication.
+- Containment.
+- Evidence preservation.
+- Recovery.
+- Continuity.
+- Governance.
+
+Create individual and organizational performance reports.
+
+Support instructor-controlled simulations.
+
+All scenarios must operate in isolated simulated
+environments without attacking real systems.
+
+================================================================
+10. BUSINESS CONTINUITY
+================================================================
+
+Implement:
+
+- Business Impact Analysis.
+- Critical process mapping.
+- Process dependencies.
+- Recovery strategies.
+- RTO and RPO.
+- Backup policies.
+- Recovery plans.
+- Disaster recovery.
+- Crisis management.
+- Communication plans.
+- Tabletop exercises.
+- Recovery verification.
+
+Generate professional continuity plans in PDF.
+
+Support multiple organizational units.
+
+================================================================
+11. CYBER RISK DIGITAL TWIN
+================================================================
+
+Create a visual digital representation of the
+organization's technological environment.
+
+Represent:
+
+- Computers.
+- Servers.
+- Networks.
+- Cloud services.
+- Applications.
+- Databases.
+- Industrial systems.
+- IoT devices.
+- Suppliers.
+- Critical business processes.
+
+Create a visual dependency graph.
+
+Allow users to connect assets and define dependencies.
+
+Implement hypothetical scenarios:
+
+- Asset compromise.
+- Service outage.
+- Network segmentation failure.
+- Supplier disruption.
+- Backup failure.
+- Credential compromise.
+- Ransomware propagation.
+
+Show affected dependencies and potential impacts.
+
+Allow comparison of:
+
+BASELINE SCENARIO
+IMPROVED CONTROL SCENARIO
+ALTERNATIVE SCENARIO
+
+Display:
+- Affected assets.
+- Critical dependencies.
+- Estimated downtime.
+- Potential operational impacts.
+- Risk changes.
+- Remaining vulnerabilities.
+
+All simulations must identify assumptions,
+limitations and data sources.
+
+Never present hypothetical propagation as
+a validated prediction of a real attack.
+
+================================================================
+12. EXECUTIVE INTELLIGENCE
+================================================================
+
+Create an advanced executive dashboard.
+
+Display:
+
+- Total registered assets.
+- Critical assets.
+- Risks identified.
+- Critical risks.
+- High risks.
+- Residual risks.
+- Open findings.
+- Overdue corrective actions.
+- Vulnerabilities pending.
+- KRI indicators.
+- Maturity levels.
+- Financial exposure estimates.
+- Training performance.
+- Incident simulation results.
+- Continuity readiness.
+
+Include:
+- Interactive charts.
+- Risk heatmaps.
+- Trend analysis.
+- Organizational filters.
+- Department filters.
+- Historical comparisons.
+- Executive summaries.
+
+Create a management decision center.
+
+Allow authorized executives to:
+- Approve risk acceptance.
+- Prioritize investments.
+- Assign resources.
+- Approve corrective actions.
+- Monitor deadlines.
+
+Record all approvals.
+
+================================================================
+13. AI CYBERSECURITY ASSISTANT
+================================================================
+
+Implement eight specialized AI agents:
+
+1. CYBER TUTOR.
+2. RISK ENGINEER.
+3. AUDIT EXPERT.
+4. INCIDENT ADVISOR.
+5. CONTINUITY EXPERT.
+6. COMPLIANCE ADVISOR.
+7. EXECUTIVE ADVISOR.
+8. KNOWLEDGE ASSISTANT.
+
+Use Gemini API through secure backend services.
+
+Implement:
+- RAG.
+- Semantic search.
+- Structured responses.
+- Function calling.
+- Document analysis.
+- Controlled tool execution.
+- Contextual explanations.
+- Recommendation history.
+
+Each agent must have restricted permissions.
+
+AI recommendations must be distinguishable
+from verified facts and approved decisions.
+
+The AI must not:
+- Invent audit evidence.
+- Invent legal requirements.
+- Fabricate standards.
+- Change mathematical calculations.
+- Approve risk acceptance.
+- Modify critical records without authorization.
+- Execute penetration tests against real targets.
+
+Provide citations for source documents.
+
+================================================================
+14. VULNERABILITY MANAGEMENT
+================================================================
+
+Create a vulnerability register.
+
+Support:
+- CVE identifiers.
+- CVSS versions and scores.
+- Asset association.
+- Severity.
+- Exploitability information.
+- Exposure.
+- Remediation priority.
+- Responsible person.
+- Deadline.
+- Status.
+- Verification.
+
+Prioritization must consider:
+technical severity, asset criticality,
+known exploitation, exposure and business impact.
+
+Provide manual import and future API integrations.
+
+Do not claim real-time vulnerability monitoring
+without a configured and functioning data source.
+
+================================================================
+15. THIRD PARTY RISK
+================================================================
+
+Create supplier and third-party risk management.
+
+Features:
+- Supplier registration.
+- Service classification.
+- Criticality.
+- Data access.
+- Connectivity.
+- Dependency mapping.
+- Security questionnaires.
+- Evidence.
+- Risk assessment.
+- Contractual controls.
+- Corrective actions.
+- Periodic reassessment.
+
+Create a supplier risk dashboard.
+
+================================================================
+16. SOC & SECURITY OPERATIONS
+================================================================
+
+Create an operational security management module.
+
+Implement:
+- Security event registry.
+- Incident classification.
+- Triage.
+- Investigation records.
+- Evidence.
+- Incident timeline.
+- Responsible teams.
+- Response actions.
+- Resolution.
+- Lessons learned.
+
+Provide future integration architecture for:
+- SIEM.
+- EDR.
+- XDR.
+- Threat intelligence.
+- Ticketing platforms.
+- Monitoring systems.
+
+Clearly distinguish manual incident registration
+from actual automated monitoring.
+
+================================================================
+17. PLATFORM ADMINISTRATION
+================================================================
+
+Implement multi-tenant architecture.
+
+Roles:
+
+SUPER ADMINISTRATOR
+ORGANIZATION ADMINISTRATOR
+EXECUTIVE
+CISO
+MANAGER
+AUDITOR
+INSTRUCTOR
+ASSESSOR
+ANALYST
+EMPLOYEE
+STUDENT
+READ-ONLY USER
+
+Implement granular RBAC permissions.
+
+Features:
+- Organization management.
+- Organizational units.
+- User management.
+- Role management.
+- Module activation.
+- Subscription plans.
+- Licensing.
+- Usage limits.
+- Audit logs.
+- Data export.
+- Configuration.
+- Integrations.
+- Backup management.
+
+Prevent cross-organization data access.
+
+================================================================
+18. HYBRID DEPLOYMENT ARCHITECTURE
+================================================================
+
+Create one application supporting three modes.
+
+MODE A — CLOUD SAAS
+
+- Central cloud application.
+- Managed database.
+- Secure API.
+- Cloud file storage.
+- Gemini AI integration.
+- Centralized updates.
+
+MODE B — PRIVATE CLOUD
+
+- Dedicated customer environment.
+- Isolated database.
+- Customer-controlled access.
+- Independent storage.
+- Configurable AI integration.
+
+MODE C — ON-PREMISES HYBRID
+
+- Local application server.
+- Local database.
+- Local file storage.
+- Local authentication option.
+- Offline-capable workflows.
+- Controlled synchronization.
+- Optional cloud AI.
+
+TECHNICAL REQUIREMENTS:
+
+Create provider abstractions for:
+- Database.
+- Authentication.
+- File storage.
+- AI models.
+- Synchronization.
+
+Use PostgreSQL as the portable primary
+relational database.
+
+Use Prisma ORM.
+
+Use Firebase or OIDC adapters for cloud identity.
+
+Support Keycloak/OIDC for private installations.
+
+Use Google Cloud Storage in cloud deployments.
+
+Support MinIO or compatible storage on-premises.
+
+Create Dockerfiles and Docker Compose configuration.
+
+Create deployment documentation.
+
+Do not assume Cloud Run itself provides
+on-premises deployment.
+
+================================================================
+19. OFFLINE OPERATION
+================================================================
+
+Implement a Progressive Web Application.
+
+Use IndexedDB for local persistence.
+
+Implement:
+- Offline asset registration.
+- Offline checklist execution.
+- Offline audit records.
+- Offline evidence queue.
+- Offline learning content where authorized.
+- Persistent synchronization queue.
+- Retry mechanisms.
+- Conflict detection.
+- Conflict resolution.
+- Synchronization logs.
+
+Use stable UUIDs and operation identifiers.
+
+Never silently overwrite conflicting records.
+
+Provide user-visible synchronization status.
+
+Protect local data through appropriate encryption
+and device/session controls.
+
+AI features requiring remote Gemini API must
+clearly indicate connectivity requirements.
+
+Support optional local AI providers through
+a configurable adapter.
+
+================================================================
+20. SECURITY AND PRIVACY
+================================================================
+
+Implement:
+
+- MFA.
+- RBAC.
+- Tenant isolation.
+- Secure sessions.
+- Encryption in transit.
+- Encryption at rest.
+- Secure secrets management.
+- Rate limiting.
+- Input validation.
+- File upload validation.
+- API authorization.
+- Audit logging.
+- Backup and restoration.
+- Retention policies.
+- Data export.
+- Data deletion.
+- Security monitoring.
+
+Implement privacy configurations for:
+
+LGPD — BRAZIL.
+GDPR/RGPD — EUROPEAN UNION.
+
+Do not claim certification or legal compliance
+merely because a checklist is available.
+
+================================================================
+21. TECHNICAL ARCHITECTURE
+================================================================
+
+FRONTEND:
+React.
+TypeScript.
+Responsive design.
+Tailwind CSS.
+Component-based architecture.
+Recharts.
+React Flow.
+Progressive Web Application.
+
+BACKEND:
+Node.js.
+TypeScript.
+REST API.
+OpenAPI documentation.
+Business logic services.
+Validation.
+Authentication middleware.
+
+DATABASE:
+PostgreSQL.
+Prisma ORM.
+IndexedDB for offline operation.
+
+AI:
+Gemini API.
+RAG.
+Vector retrieval.
+Structured output.
+Function calling.
+Provider abstraction.
+
+STORAGE:
+Cloud object storage.
+S3-compatible private storage.
+
+DEPLOYMENT:
+Google Cloud Run.
+Docker.
+Docker Compose.
+GitHub.
+
+Use modular architecture.
+
+Separate frontend, backend, business logic,
+database access and AI orchestration.
+
+Never expose API keys in frontend code.
+
+================================================================
+22. REPORTING AND DOCUMENT GENERATION
+================================================================
+
+Generate professional PDF reports.
+
+Create templates for:
+
+- Training reports.
+- Individual assessments.
+- Organizational training.
+- Risk assessments.
+- Risk registers.
+- Audit reports.
+- Maturity assessments.
+- Incident exercises.
+- Business continuity.
+- Supplier assessments.
+- Executive summaries.
+
+Reports must include:
+
+- Professional cover.
+- Organization identification.
+- Report identification.
+- Scope.
+- Methodology.
+- Data and assumptions.
+- Results.
+- Tables.
+- Graphs.
+- Recommendations.
+- Action plans.
+- Responsible persons.
+- Dates.
+- Version history.
+
+Support PDF export.
+
+Support spreadsheet export where appropriate.
+
+Never invent missing information.
+
+================================================================
+23. VISUAL IDENTITY
+================================================================
+
+Create a premium enterprise cybersecurity interface.
+
+BRAND:
+SYGMA CYBERRISK AI.
+
+VISUAL CONCEPT:
+
+- Dark navy blue.
+- Electric blue.
+- Cyan highlights.
+- Restrained red for critical warnings.
+- Technical typography.
+- Professional icons.
+- Clean charts.
+- Interactive risk maps.
+- Sophisticated data visualizations.
+
+Create a professional opening screen.
+
+Visual elements:
+- Digital globe.
+- Connected infrastructure.
+- Cybersecurity network.
+- Abstract data flows.
+- Risk intelligence visualization.
+- Artificial intelligence.
+
+Create a high-quality desktop dashboard.
+
+Avoid:
+- Generic school interface.
+- Excessive animations.
+- Unnecessary decorative elements.
+- Fake data presented as real.
+- Inconsistent navigation.
+
+The interface must communicate engineering,
+technical credibility and executive intelligence.
+
+================================================================
+24. COMMERCIAL ARCHITECTURE
+================================================================
+
+Prepare the platform for commercial licensing.
+
+Create configurable plans:
+
+ACADEMY:
+Training and individual learning.
+
+PROFESSIONAL:
+Training, checklists and risk assessments.
+
+ENTERPRISE:
+Full risk management, audits and reporting.
+
+CONSULTANT:
+Multi-client consulting and assessment.
+
+PRIVATE:
+Dedicated deployment and private environment.
+
+Allow configuration of:
+- Number of users.
+- Number of organizations.
+- Enabled modules.
+- Storage quotas.
+- AI usage.
+- Reporting limits.
+- Support levels.
+- License expiration.
+
+Do not implement payment processing
+without explicit configuration and approval.
+
+================================================================
+25. FUNCTIONAL QUALITY REQUIREMENTS
+================================================================
+
+All buttons must perform actual actions.
+
+All forms must validate inputs.
+
+All records must persist.
+
+All dashboards must use actual database values
+or clearly identified demonstration data.
+
+Implement:
+- Loading states.
+- Error states.
+- Empty states.
+- Success messages.
+- Confirmation dialogs.
+- Search.
+- Filtering.
+- Pagination.
+- Sorting.
+- Data export.
+
+Ensure responsive operation.
+
+Do not create dead navigation links.
+
+Do not create simulated integrations that
+pretend to be operational external services.
+
+================================================================
+26. DEVELOPMENT STRATEGY
+================================================================
+
+Develop in progressive phases.
+
+PHASE 1:
+Core architecture.
+Branding.
+Authentication.
+Organizations.
+Users.
+Roles.
+Database.
+Navigation.
+
+PHASE 2:
+Cybersecurity Academy.
+Courses.
+Assessments.
+Learning analytics.
+
+PHASE 3:
+Risk Assessment.
+Asset inventory.
+Risk engine.
+5x5 matrix.
+KRI.
+BIA.
+
+PHASE 4:
+Audit.
+Compliance.
+Evidence.
+Maturity.
+Corrective actions.
+
+PHASE 5:
+Incident Response Simulator.
+Business Continuity.
+Scenario engine.
+
+PHASE 6:
+Digital Twin.
+Executive Intelligence.
+AI Agents.
+
+PHASE 7:
+Vulnerability Management.
+Third Party Risk.
+SOC Operations.
+
+PHASE 8:
+Hybrid architecture.
+Offline functionality.
+Docker.
+Synchronization.
+
+PHASE 9:
+PDF reports.
+Commercial licensing.
+Final security review.
+
+================================================================
+27. TESTING AND ACCEPTANCE
+================================================================
+
+Create automated and manual tests.
+
+Test:
+- Authentication.
+- Permissions.
+- Tenant isolation.
+- Database persistence.
+- Risk calculations.
+- Risk matrix.
+- Residual risk.
+- KRI.
+- BIA.
+- Audit workflows.
+- Evidence upload.
+- Training assessments.
+- Certificates.
+- Incident simulations.
+- PDF generation.
+- Offline operation.
+- Synchronization.
+- Error recovery.
+- Responsive layouts.
+
+Create an acceptance checklist for every module.
+
+Do not declare a feature complete until
+its main workflows have been tested.
+
+Provide a list of known limitations.
+
+================================================================
+28. FINAL DELIVERY
+================================================================
+
+Deliver:
+
+1. Complete application source code.
+2. Organized project structure.
+3. Database schema.
+4. Database migrations.
+5. Authentication configuration.
+6. API documentation.
+7. AI configuration.
+8. Docker configuration.
+9. Offline synchronization system.
+10. PDF reporting engine.
+11. Demonstration dataset.
+12. Automated tests.
+13. Installation manual.
+14. User manual.
+15. Administrator manual.
+16. Deployment documentation.
+17. Security checklist.
+18. Commercial configuration documentation.
+
+The final product must be modular, extensible,
+secure, maintainable and commercially deployable.
+
+================================================================
+FINAL DIRECTIVE
+================================================================
+
+Build SYGMA CYBERRISK AI as an integrated
+enterprise cybersecurity intelligence platform.
+
+Prioritize real functionality, mathematical
+reliability, technical accuracy, usability,
+security and commercial value.
+
+Do not reduce the project to a chatbot,
+a training portal or a static dashboard.
+
+The system must transform technical knowledge
+into measurable organizational capability.
+
+Preserve the architecture and all implemented
+functionalities during subsequent development.
+
+Begin by creating the complete project architecture,
+database structure, authentication, main navigation
+and professional visual identity.
+
+Then execute the development phases progressively.
+
+END OF MASTER PROMPT.
+================================================================
